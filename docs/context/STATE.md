@@ -5,17 +5,16 @@
 - **Emuladores:** perfis prontos ou personalizado; ROMs entram na Biblioteca; grade por plataforma; arte por ScreenScraper e SteamGridDB.
 - **Controle:** SDL3 no núcleo (evento `controle`, vibração). Confirmado num controle físico: navegação, glifos e vibração.
 - **Menu rápido:** Guia ou F1 abrem e fecham sobre qualquer janela; hora, jogo em andamento, Voltar ao jogo, Abrir o Yurin, Teclado virtual, Fechar jogo (com confirmação); interruptor de mouse virtual do app da frente.
-- **Aba Web:** abre o Brave instalado em tela cheia, com endereço ou busca, e sites salvos. Brave pode ser escolhido à mão.
-- **Mouse virtual:** perfil por executável (`perfis_controle`), trocado no menu rápido ou na página do app; analógico esquerdo move, direito rola, por SendInput.
+- **Aba Web:** abre o Brave instalado em tela cheia, com endereço ou busca, e sites salvos. Brave pode ser escolhido à mão.- **Mouse virtual:** perfil por executável (`perfis_controle`), trocado no menu rápido ou na página do app; analógico esquerdo move, direito rola, por SendInput.
 - **Teclado virtual:** janela `teclado`; abre pelo Select (modos Interface e Mouse) ou pelo menu rápido; digita na janela da frente sem roubar o foco.
 - **Configurações do sistema:** Áudio (volume, mudo, saída padrão); Rede (Wi-Fi: listar, conectar WPA/WPA2/WPA3 pessoal ou aberta, desconectar; Bluetooth e outras opções abrem no Windows); Tela (resolução, Hz, HDR, monitor; troca provisória com confirmação de 15 s); Energia (planos; suspender, reiniciar, desligar com confirmação). Seção Sistema em Configurações também abre páginas do Configurações do Windows. Só leituras testadas no PC de desenvolvimento (desktop sem Wi-Fi).
 - **Arquivos:** Locais (pastas do usuário, discos, pastas de ROMs dos emuladores); navegar, abrir, copiar, recortar, colar, renomear, criar pasta, Lixeira com confirmação, extrair .zip/.7z, "Adicionar como ROM" e "Adicionar como jogo/app"; ocultos por config. Testado no app real (Lixeira incluída); cópia e movimento também conferidos numa pasta temporária.
 - **Não confirmado:**
-  - Aba Web: Brave na frente e em tela cheia, inclusive já aberto (corrigido, não reconfirmado); mouse virtual nele; janela sem roubar o foco no WebView2.
+  - Aba Web: Brave na frente (fallback de foco) e em tela cheia, inclusive já aberto; mouse virtual nele; janela sem roubar o foco no WebView2.
+  - Abrir pelo Yurin: jogo ou app manual vindo para a frente (fallback de foco); app em tela cheia sem borda (`cobrir_monitor`).
   - Teclado virtual: transparência da janela; controle físico nele.
-  - Menu rápido: transparência da janela `menu` no WebView2 (não vista aberta); sobre jogo real (Guia, foco, fechar jogo); `SetForegroundWindow` devolvendo o foco ao jogo; Windows negando o foco.
-  - Mouse virtual: app aberto pelo Yurin (corrigido, falta reconfirmar com o Dorion); controle físico com app real (movimento, cliques, atalhos, rolagem); aceleração do ponteiro; SendInput em janelas elevadas (UIPI); jogos com anticheat que recusam entrada simulada.
-  - Configurações: rolagem acompanha o foco (corrigido; conferido só em `?exemplo`).
+  - Menu rápido: transparência da janela `menu` no WebView2 (não vista aberta); sobre jogo real (Guia, foco, fechar jogo); `SetForegroundWindow` devolvendo o foco ao jogo; Windows negando o foco (fallback de `entrada::focar`); "Fechar esta janela" (Configurações do Windows e apps que pedem para salvar).
+  - Mouse virtual: controle físico com app real (movimento, cliques, atalhos, rolagem); aceleração do ponteiro; SendInput em janelas elevadas (UIPI); jogos com anticheat que recusam entrada simulada.
   - Configurações do sistema: ações que alteram o sistema (troca de saída, volume, modo de tela, HDR, Wi-Fi, plano, desligar); Wi-Fi (PC sem Wi-Fi); abrir páginas do Windows pelo controle.
   - Biblioteca: importadores da Epic, GOG, EA, Ubisoft e Battle.net com dados reais (nenhum instalado aqui); `uplay://launch/<id>/0`; filtro do EA por `__Installer`; lista de produtos da Battle.net (só casa uid exato); tipo `FileTask` do GOG; esquema do Galaxy; DLC do GOG na lista da conta (sem filtro); uid da GOG e da Epic contra o IGDB; ids de `external_game_sources` (resolvidos pelo nome); filtro `external_game_source`; `steam://install`; instalar Epic e Ubisoft pelo `iniciar`.
   - Serviços externos sem credencial na máquina: IGDB, ScreenScraper (chamadas, host das mídias, se exigem credenciais na query), SteamGridDB (depende da chave do usuário), Web API da Steam.
@@ -38,4 +37,5 @@
 - Teclado virtual não digita em janelas elevadas (UIPI). Com ele aberto, o controle segue para ele mesmo com outra janela na frente (só Select ou B fecham); se um jogo abrir nesse estado, ele fica sem controle até fechar.
 - "Fechar jogo" encerra os processos do jogo à força (`kill`); o progresso não salvo no jogo se perde.
 - IGDB não tem resumo em português: as descrições ficam em inglês.
+- Foco: o fallback (Alt simulado e `AttachThreadInput`) depende de a regra do Windows continuar a mesma; sem ele, Brave e apps abrem atrás do Yurin.
 - Troca de saída de áudio usa `IPolicyConfig` (interface não documentada): pode quebrar em atualização do Windows.

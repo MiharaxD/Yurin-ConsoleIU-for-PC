@@ -352,7 +352,15 @@ pub fn iniciar_jogo(app: AppHandle, banco: State<'_, Banco>, id: String) -> Resu
         .map_err(erro)?;
 
     if LOJAS_LOCAIS.contains(&loja.as_str()) {
+        crate::entrada::permitir_foco();
         executar(&iniciar, argumentos.as_deref())?;
+        // A janela vem para a frente; apps ainda ganham tela cheia (jogos cuidam da própria).
+        let eh_app = loja == "app";
+        crate::entrada::trazer_quando_abrir(PathBuf::from(&iniciar), move |janela| {
+            if eh_app {
+                crate::entrada::cobrir_monitor(janela);
+            }
+        });
     } else if let Some(emulador) = emulador {
         let (exe, args) = emuladores::comando_da_rom(&conn, emulador, &iniciar)?;
         executar(&exe, Some(&args))?;

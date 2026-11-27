@@ -40,6 +40,9 @@ Decididas com o usuário. Detalhes de implementação ficam em `ROUTES.md` e no 
 - **Mouse virtual por SendInput** (entrada simulada do sistema, não injeção): analógico esquerdo = cursor, direito = rolagem; A clica, X clique direito, B volta, Y barra de endereço (Ctrl+L), LB/RB abas do navegador, Start Enter, direcional = setas. Por quê: não toca processos de jogos.
 - **Configurações com tela própria:** Áudio, Rede (Wi-Fi), Tela (resolução, Hz, HDR, monitor) e Energia. Bluetooth, outras opções de rede e o resto abrem a página certa do Configurações do Windows, com o mouse virtual ligado nele.
 - **Wi-Fi: só WPA/WPA2/WPA3 pessoal e rede aberta**; 802.1X e WEP ficam no Windows. Por quê: perfis corporativos pedem certificados e WEP é inseguro.
+- **Foco:** o Windows nega `SetForegroundWindow` quando a última entrada não veio do Yurin (o controle lido pelo SDL não conta). Fallback: Alt simulado e `AttachThreadInput`. Por quê: sem ele, Brave e apps abrem atrás do Yurin.
+- **Apps abertos pelo Yurin ganham tela cheia sem borda** (cobrem o monitor); **jogos só vêm para a frente**, pois o próprio jogo escolhe a tela. Por quê: o app não tem tela cheia própria; o jogo já gerencia a sua.
+- **"Fechar esta janela" (menu rápido) envia WM_CLOSE, como o X da janela:** o app pode perguntar antes de salvar. Diferente de "Fechar jogo", que encerra à força. Por quê: fechar páginas do Configurações do Windows sem mouse.
 - **Tela: troca provisória com volta automática em 15 s**; só "manter" grava no registro. Por quê: evita ficar com um modo que a tela não suporta.
 - **Energia (suspender, reiniciar, desligar) sempre pede confirmação.**
 - **Troca de saída de áudio por `IPolicyConfig`** (interface não documentada, como faz o SoundSwitch). Por quê: não há API pública para trocar o padrão. Risco em `STATE.md`.

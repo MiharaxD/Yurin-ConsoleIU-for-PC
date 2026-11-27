@@ -191,6 +191,38 @@ pub fn permitir_foco() {
     so::permitir_foco();
 }
 
+/// Espera (até ~15 s) a janela do executável aparecer, traz para a frente e, se pedido, a deixa em
+/// tela cheia. Roda numa thread própria; desiste calada se a janela não vier (ex.: o exe é um launcher).
+pub fn trazer_quando_abrir(exe: PathBuf, tela_cheia: impl Fn(isize) + Send + 'static) {
+    std::thread::spawn(move || {
+        for _ in 0..60 {
+            std::thread::sleep(Duration::from_millis(250));
+            if so::janela_do_exe(&exe).is_none() {
+                continue;
+            }
+            // Dá tempo de a janela (ou a aba nova) terminar de abrir antes de mexer nela.
+            std::thread::sleep(Duration::from_millis(400));
+            let Some(janela) = so::janela_do_exe(&exe) else { continue };
+            so::focar(janela);
+            tela_cheia(janela);
+            return;
+        }
+    });
+}
+
+/// Tela cheia sem borda para apps abertos pelo Yurin.
+pub fn cobrir_monitor(janela: isize) {
+    so::cobrir_monitor(janela);
+}
+
+/// Fecha (como o X) a janela externa que estava na frente quando o menu rápido abriu.
+#[tauri::command]
+pub fn fechar_janela_anterior() -> Result<(), String> {
+    exe_anterior().ok_or_else(|| "sem-janela".to_string())?;
+    so::fechar(crate::menu::anterior());
+    Ok(())
+}
+
 /// Digita o texto na janela da frente como caracteres Unicode (independe do layout do teclado).
 pub fn digitar_texto(texto: &str) {
     so::digitar(&unidades(texto));
@@ -412,19 +444,68 @@ mod so {
     }
 
     pub fn focar(janela: isize) {
-        use windows_sys::Win32::UI::WindowsAndMessaging::{IsIconic, IsWindow, SetForegroundWindow, ShowWindow, SW_RESTORE};
+        use windows_sys::Win32::System::Threading::{AttachThreadInput, GetCurrentThreadId};
+        use windows_sys::Win32::UI::WindowsAndMessaging::{
+            BringWindowToTop, IsIconic, IsWindow, SetForegroundWindow, ShowWindow, SW_RESTORE,
+        };
         if janela == 0 {
             return;
         }
-        // SAFETY: IsWindow aceita qualquer valor; só mexe na janela se ela ainda existe.
+        let hwnd = janela as HWND;
+        // SAFETY: IsWindow aceita qualquer valor; só mexe na janela se ela ainda existe. Os ids de thread
+        // vêm do próprio Windows e o AttachThreadInput é desfeito no fim.
         unsafe {
-            if IsWindow(janela as HWND) != 0 {
-                if IsIconic(janela as HWND) != 0 {
-                    ShowWindow(janela as HWND, SW_RESTORE);
-                }
-                SetForegroundWindow(janela as HWND);
+            if IsWindow(hwnd) == 0 {
+                return;
+            }
+            if IsIconic(hwnd) != 0 {
+                ShowWindow(hwnd, SW_RESTORE);
+            }
+            if SetForegroundWindow(hwnd) != 0 && GetForegroundWindow() == hwnd {
+                return;
+            }
+            // O Windows nega o foco quando a última entrada não foi do Yurin (o controle lido pelo SDL
+            // não conta como entrada). Um Alt simulado e a fila de entrada da janela da frente liberam.
+            let frente = GetForegroundWindow();
+            let thread_frente = GetWindowThreadProcessId(frente, std::ptr::null_mut());
+            let minha = GetCurrentThreadId();
+            let anexou = thread_frente != 0 && thread_frente != minha && AttachThreadInput(minha, thread_frente, 1) != 0;
+            enviar(&[tecla(VK_MENU, false), tecla(VK_MENU, true)]);
+            BringWindowToTop(hwnd);
+            SetForegroundWindow(hwnd);
+            if anexou {
+                AttachThreadInput(minha, thread_frente, 0);
             }
         }
+    }
+
+    /// Faz a janela cobrir o monitor em que está (tela cheia sem borda, como o próprio Yurin).
+    pub fn cobrir_monitor(janela: isize) {
+        use windows_sys::Win32::Graphics::Gdi::{GetMonitorInfoW, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST};
+        use windows_sys::Win32::UI::WindowsAndMessaging::{
+            IsZoomed, SetWindowPos, ShowWindow, HWND_TOP, SWP_NOOWNERZORDER, SWP_SHOWWINDOW, SW_RESTORE,
+        };
+        let hwnd = janela as HWND;
+        // SAFETY: estrutura local com o tamanho informado; HWND inválido só faz as chamadas falharem.
+        unsafe {
+            if IsZoomed(hwnd) != 0 {
+                ShowWindow(hwnd, SW_RESTORE);
+            }
+            let mut info: MONITORINFO = std::mem::zeroed();
+            info.cbSize = size_of::<MONITORINFO>() as u32;
+            if GetMonitorInfoW(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), &mut info) == 0 {
+                return;
+            }
+            let m = info.rcMonitor;
+            SetWindowPos(hwnd, HWND_TOP, m.left, m.top, m.right - m.left, m.bottom - m.top, SWP_NOOWNERZORDER | SWP_SHOWWINDOW);
+        }
+    }
+
+    /// Pede para a janela fechar (como o X dela): o app pode perguntar antes de salvar.
+    pub fn fechar(janela: isize) {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{PostMessageW, WM_CLOSE};
+        // SAFETY: só posta uma mensagem; HWND inválido faz a chamada falhar.
+        unsafe { PostMessageW(janela as HWND, WM_CLOSE, 0, 0) };
     }
 
     /// Deixa o próximo processo aberto pelo Yurin trazer a própria janela para a frente.
@@ -557,6 +638,8 @@ mod so {
         false
     }
     pub fn permitir_foco() {}
+    pub fn cobrir_monitor(_janela: isize) {}
+    pub fn fechar(_janela: isize) {}
     pub fn mover(_dx: i32, _dy: i32) {}
     pub fn focar(_janela: isize) {}
     pub fn tocar(_vk: u16) {}

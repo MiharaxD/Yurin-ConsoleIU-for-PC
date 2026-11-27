@@ -138,30 +138,18 @@ pub fn abrir_brave(banco: State<'_, Banco>, texto: Option<String>) -> Result<(),
     let ja_aberto = crate::entrada::janela_do_exe(&exe).is_some();
     crate::entrada::permitir_foco();
     comando.spawn().map_err(erro)?;
-    std::thread::spawn(move || trazer_brave(&exe, ja_aberto && tela_cheia));
-    Ok(())
-}
-
-/// Espera a janela do Brave e a põe na frente (o Windows costuma deixá-la atrás do Yurin). Se ela já
-/// existia, pede a tela cheia com F11 quando ainda não está.
-fn trazer_brave(exe: &Path, pedir_tela_cheia: bool) {
-    const TENTATIVAS: u32 = 60;
-    const INTERVALO: Duration = Duration::from_millis(250);
-    for _ in 0..TENTATIVAS {
-        std::thread::sleep(INTERVALO);
-        let Some(janela) = crate::entrada::janela_do_exe(exe) else { continue };
-        // Dá tempo de a aba nova abrir antes de mexer na janela.
-        std::thread::sleep(Duration::from_millis(400));
-        let janela = crate::entrada::janela_do_exe(exe).unwrap_or(janela);
-        crate::entrada::focar(janela);
+    // O Windows costuma deixar o Brave atrás do Yurin. Se ele já estava aberto, a tela cheia vem pelo F11
+    // (o do próprio Brave, que esconde a barra de abas).
+    let pedir_tela_cheia = ja_aberto && tela_cheia;
+    crate::entrada::trazer_quando_abrir(exe, move |janela| {
         if pedir_tela_cheia && !crate::entrada::tela_cheia(janela) {
             std::thread::sleep(Duration::from_millis(200));
             if crate::entrada::janela_da_frente() == janela {
                 crate::entrada::tocar_tecla(VK_F11);
             }
         }
-        return;
-    }
+    });
+    Ok(())
 }
 
 const VK_F11: u16 = 0x7A;

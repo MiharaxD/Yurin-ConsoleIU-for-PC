@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { listen } from "@tauri-apps/api/event";
 import { FocusContext, setFocus, useFocusable } from "@noriginmedia/norigin-spatial-navigation";
-import { CircleX, Gamepad2, House, Keyboard, Power, Undo2 } from "lucide-react";
+import { CircleX, Gamepad2, House, Keyboard, Power, Undo2, X } from "lucide-react";
 import { ActionButton } from "../components/ActionButton";
 import { Toggle } from "../components/Toggle";
 import { ButtonHints } from "../components/ButtonHints";
@@ -12,6 +12,7 @@ import { carregarConfig } from "../settings/config";
 import {
   abrirTeclado,
   definirMouseVirtual,
+  fecharJanelaAnterior,
   fecharJogo,
   fecharMenuRapido,
   irParaYurin,
@@ -106,6 +107,16 @@ export function QuickMenu() {
     }
   };
 
+  // Fecha o app da frente (ex.: uma página do Configurações do Windows) e volta ao Yurin.
+  const fecharJanela = async () => {
+    try {
+      await fecharJanelaAnterior();
+      await irParaYurin();
+    } catch (erro) {
+      setMensagem(textoDoErro(erro));
+    }
+  };
+
   const alternarMouse = async (ligado: boolean) => {
     try {
       await definirMouseVirtual(ligado);
@@ -177,6 +188,14 @@ export function QuickMenu() {
                   label={t("menuRapido.mouseVirtual", { app: perfil.nome })}
                   ligado={perfil.mouseVirtual}
                   onChange={(ligado) => void alternarMouse(ligado)}
+                />
+              )}
+              {perfil && (
+                <ActionButton
+                  estilo="secundaria"
+                  label={t("menuRapido.fecharJanela")}
+                  icon={<X />}
+                  onSelect={() => void fecharJanela()}
                 />
               )}
               {sessao && (

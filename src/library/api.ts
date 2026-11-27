@@ -209,6 +209,8 @@ export const perfilDaJanela = () =>
     ? invoke<PerfilJanela | null>("perfil_da_janela")
     : Promise.resolve<PerfilJanela | null>(comExemplo ? { nome: "brave", mouseVirtual: true } : null);
 export const definirMouseVirtual = (ligado: boolean) => chamar("definir_mouse_virtual", { ligado }, undefined);
+/** Fecha (como o X) o app externo que estava na frente quando o menu rápido abriu. */
+export const fecharJanelaAnterior = () => chamar("fechar_janela_anterior", undefined, undefined);
 /** Perfil de controle de um app da Biblioteca, pelo executável (página do app). */
 export const mouseVirtualDoExe = (caminho: string) => chamar<boolean>("mouse_virtual_do_exe", { caminho }, comExemplo);
 export const definirMouseVirtualDoExe = (caminho: string, ligado: boolean) =>

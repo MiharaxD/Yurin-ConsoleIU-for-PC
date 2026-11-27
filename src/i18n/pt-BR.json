@@ -241,6 +241,7 @@
     "igdb-nao-encontrado": "O IGDB não encontrou este jogo.",
     "igdb-indisponivel": "O IGDB não respondeu agora. Tente mais tarde.",
     "sem-jogo": "Nenhum jogo aberto pelo Yurin está rodando.",
+    "sem-janela": "Não há janela de outro programa para fechar.",
     "jogo-nao-fechou": "Não foi possível fechar o jogo. Feche-o pelo próprio jogo.",
     "sem-app": "Não há um app na frente para configurar o controle.",
     "brave-nao-encontrado": "O Brave não foi encontrado. Escolha o brave.exe na aba Web.",
@@ -301,6 +302,7 @@
     "confirmarFechar": "Fechar {{titulo}}? O que não foi salvo no jogo será perdido.",
     "cancelar": "Cancelar",
     "mouseVirtual": "Mouse virtual em {{app}}",
+    "fecharJanela": "Fechar esta janela",
     "teclado": "Teclado virtual"
   },
   "teclado": {
@@ -342,8 +344,8 @@
     "maisOpcoes": "Mais opções",
     "abrirNoWindows": "Abrir no Configurações do Windows",
     "cancelar": "Cancelar",
-    "noWindows": "No Configurações do Windows",
-    "noWindowsTexto": "Estas páginas abrem no Configurações do Windows, com o mouse virtual ligado. Volte pelo menu rápido.",
+    "noWindows": "Nas Configurações do Windows",
+    "noWindowsTexto": "Estas páginas abrem nas Configurações do Windows, com o mouse virtual ligado. Para fechar, use o menu rápido.",
     "paginas": {
       "inicio": "Todas as configurações",
       "atualizacoes": "Windows Update",

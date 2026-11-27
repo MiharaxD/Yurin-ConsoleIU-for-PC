@@ -101,6 +101,7 @@ pub fn run() {
             entrada::definir_mouse_virtual,
             entrada::mouse_virtual_do_exe,
             entrada::definir_mouse_virtual_do_exe,
+            entrada::fechar_janela_anterior,
             biblioteca::sessao::sessao_atual,
             biblioteca::sessao::fechar_jogo,
             biblioteca::listar_jogos,

@@ -217,6 +217,11 @@ body.hide-cursor * {
   gap: var(--gap);
 }
 
+/* Grupos de botões seguidos não encostam um no outro. */
+.acoes + .acoes {
+  margin-top: var(--gap);
+}
+
 .row-title {
   margin: 0 0 1rem;
   font-size: var(--fs-title);
