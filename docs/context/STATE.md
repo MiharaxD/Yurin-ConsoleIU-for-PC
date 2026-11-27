@@ -21,7 +21,6 @@
   - Emuladores: abrir ROM com emulador real; flags `-f` do RetroArch e do mGBA (prováveis).
   - Arquivos: Lixeira real; abrir arquivo pelo app (programa padrão); extrair .7z real; colar com conflito pelo app; recusa de item que não cabe na Lixeira (`nao-cabe-na-lixeira`); "Adicionar como ROM" com emulador real; pastas grandes; discos removíveis.
   - Build: instalador com DLL e licença do SDL3 (`tauri build` não rodado).
-- **Git:** repositório iniciado, sem commits.
 
 ## Pendências (prioridade)
 1. Fase 3 concluída no código; falta conferir no app real os itens "Não confirmado".
