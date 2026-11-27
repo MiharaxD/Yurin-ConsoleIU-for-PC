@@ -10,10 +10,10 @@ Visão das camadas e dos fluxos. Estado atual e pendências em `STATE.md`; rotas
 
 ## Fluxo do controle
 SDL3 lê o controle no Rust → um **modo de entrada** decide o destino:
-- **Interface:** eventos de navegação vão para a `main` (`controle`) ou, com o menu rápido aberto, para a `menu` (`controle-menu`). O Guia alterna o menu rápido em qualquer situação.
+- **Interface:** eventos de navegação vão para a `main` (`controle`) ou, com o menu rápido aberto, para a `menu` (`controle-menu`). O Guia abre e fecha o menu rápido; segurá-lo abre o seletor de janelas (mesma janela `menu`).
 - **Mouse** (app externo com perfil `mouse`; apps do Yurin por padrão, os outros pelo menu rápido): o controle vira mouse e teclado via SendInput.
 - **Nenhum** (app externo sem perfil de mouse): o app lê o controle sozinho.
-- **Jogo:** nada é traduzido; só o botão guia (ou combo) abre o menu rápido.
+- **Jogo:** nada é traduzido; só o botão guia (ou combo) abre o menu rápido ou o seletor de janelas.
 
 Os quatro modos estão em `entrada.rs`. O modo vem da janela da frente e do perfil por executável, guardado no banco (`perfis_controle`).
 

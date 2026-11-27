@@ -33,7 +33,7 @@ Decididas com o usuário. Detalhes de implementação ficam em `ROUTES.md` e no 
 - **Reimportar (lojas ou contas) nunca apaga jogos:** os que sumiram da loja ficam com `instalado = 0`, e favorito e última partida são preservados. Por quê: desinstalar não tira o jogo da biblioteca nem o histórico.
 
 ## Camada de console
-- **Em jogo** (jogo da biblioteca; apps não contam): mouse virtual desligado; o botão guia (ou combo configurável, ex. Select+Start) abre e fecha o menu rápido em qualquer situação.
+- **Em jogo** (jogo da biblioteca; apps não contam): mouse virtual desligado; o botão guia (ou combo configurável, ex. Select+Start) abre e fecha o menu rápido em qualquer situação; segurar o guia abre o seletor de janelas.
 - **Menu rápido = janela `menu` sempre no topo, sem injeção no jogo.** Pega o foco enquanto está aberto (o teclado precisa dele) e devolve ao fechar. Por quê: injeção pode disparar anti-cheat. Em tela cheia exclusiva, o menu pode não aparecer (ver `STATE.md`).
 - **Perfil de controle por executável** (mouse ou nenhum), guardado no banco. Padrão: apps adicionados ao Yurin = mouse; o resto = nenhum; ligado e desligado no menu rápido ou na página do app (só apps; jogos abertos pelo Yurin já ficam no modo Jogo, e apps abertos pelo Yurin seguem o perfil). Brave aberto pela aba Web ganha mouse na primeira vez, sem sobrescrever a escolha feita no menu rápido. Por quê: vale para qualquer app, e um jogo aberto fora do Yurin não recebe cliques fantasmas; a aba Web existe para navegar pelo controle.
 - **Aba Web usa o Brave instalado** (processo externo, sem navegador embutido), em tela cheia por padrão. Texto que não é endereço vira busca no Brave; nunca vira opção de linha de comando. Por quê: o navegador do usuário já existe; a busca evita que um texto digitado seja lido como parâmetro.
@@ -42,6 +42,7 @@ Decididas com o usuário. Detalhes de implementação ficam em `ROUTES.md` e no 
 - **Wi-Fi: só WPA/WPA2/WPA3 pessoal e rede aberta**; 802.1X e WEP ficam no Windows. Por quê: perfis corporativos pedem certificados e WEP é inseguro.
 - **Foco:** o Windows nega `SetForegroundWindow` quando a última entrada não veio do Yurin (o controle lido pelo SDL não conta). Fallback: Alt simulado e `AttachThreadInput`. Por quê: sem ele, Brave e apps abrem atrás do Yurin.
 - **Apps abertos pelo Yurin ganham tela cheia sem borda** (cobrem o monitor); **jogos só vêm para a frente**, pois o próprio jogo escolhe a tela. Por quê: o app não tem tela cheia própria; o jogo já gerencia a sua.
+- **Seletor de janelas** = segurar o Guia (500 ms) lista as janelas que o Alt+Tab mostraria, com o Yurin como uma entrada só; o menu rápido tem "Trocar de janela" para teclado e mouse. Por quê: trocar de app sem teclado, sem Alt+Tab.
 - **"Fechar esta janela" (menu rápido) envia WM_CLOSE, como o X da janela:** o app pode perguntar antes de salvar. Diferente de "Fechar jogo", que encerra à força. Por quê: fechar páginas do Configurações do Windows sem mouse.
 - **Tela: troca provisória com volta automática em 15 s**; só "manter" grava no registro. Por quê: evita ficar com um modo que a tela não suporta.
 - **Energia (suspender, reiniciar, desligar) sempre pede confirmação.**

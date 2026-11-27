@@ -303,6 +303,8 @@
     "cancelar": "Cancelar",
     "mouseVirtual": "Mouse virtual em {{app}}",
     "fecharJanela": "Fechar esta janela",
+    "trocarJanela": "Trocar de janela",
+    "yurin": "Yurin",
     "teclado": "Teclado virtual"
   },
   "teclado": {

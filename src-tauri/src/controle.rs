@@ -13,7 +13,7 @@ use std::ffi::CStr;
 use std::sync::Mutex;
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::thread;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use sdl3_sys::error::SDL_GetError;
 use sdl3_sys::events::*;
@@ -34,6 +34,11 @@ const ESPERA_MOUSE_MS: i32 = 8;
 /// Analógico: inclina além de 50% para mover e volta abaixo de 35% para soltar (evita tremida).
 const LIMIAR_APERTAR: i32 = i16::MAX as i32 / 2;
 const LIMIAR_SOLTAR: i32 = i16::MAX as i32 * 35 / 100;
+/// Segurar o Guia por este tempo abre o seletor de janelas em vez do menu rápido.
+const SEGURAR_GUIA: Duration = Duration::from_millis(500);
+
+/// Quando o Guia foi apertado, enquanto ainda não virou toque (menu) nem segurada (seletor).
+static GUIA_DESDE: Mutex<Option<Instant>> = Mutex::new(None);
 
 #[derive(Serialize, Clone, Copy, PartialEq, Eq, Debug)]
 #[serde(rename_all = "camelCase")]
@@ -211,6 +216,13 @@ fn laco(app: &AppHandle, pedidos: Receiver<Pedido>) -> Result<(), String> {
     let mut usando_mouse = false;
 
     loop {
+        let segurou = GUIA_DESDE
+            .lock()
+            .map(|mut desde| desde.take_if(|t| t.elapsed() >= SEGURAR_GUIA).is_some())
+            .unwrap_or(false);
+        if segurou {
+            crate::menu::abrir(app, crate::menu::Tela::Janelas);
+        }
         // Com o menu rápido aberto, o controle é dele; senão, depende da janela da frente.
         let agora_mouse = !crate::menu::aberto()
             && !crate::teclado::aberto()
@@ -339,12 +351,21 @@ unsafe fn tratar(app: &AppHandle, evento: &SDL_Event, abertos: &mut HashMap<u32,
     }
 }
 
-/// Guia alterna o menu rápido. Com o menu aberto, tudo vai para ele. Senão, soltar sempre passa (a UI
-/// não fica com botão preso) e apertar só com o Yurin em foco.
+/// Guia: com o menu aberto, apertar fecha; senão, um toque (soltar antes de `SEGURAR_GUIA`) abre o menu
+/// rápido e segurar abre o seletor de janelas (no laço). Com o menu aberto, tudo vai para ele. Senão,
+/// soltar sempre passa (a UI não fica com botão preso) e apertar só com o Yurin em foco.
 fn enviar(app: &AppHandle, botao: Botao, pressionado: bool, dispositivo: Dispositivo) {
     if botao == Botao::Menu {
+        let Ok(mut desde) = GUIA_DESDE.lock() else { return };
         if pressionado {
-            crate::menu::alternar(app);
+            if crate::menu::aberto() {
+                *desde = None;
+                crate::menu::fechar(app, true);
+            } else {
+                *desde = Some(Instant::now());
+            }
+        } else if desde.take().is_some() {
+            crate::menu::abrir(app, crate::menu::Tela::Menu);
         }
         return;
     }

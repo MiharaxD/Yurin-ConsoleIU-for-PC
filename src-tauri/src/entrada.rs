@@ -215,6 +215,36 @@ pub fn cobrir_monitor(janela: isize) {
     so::cobrir_monitor(janela);
 }
 
+/// Janela aberta para o seletor de janelas. `id` 0 é a janela principal do Yurin.
+#[derive(Serialize)]
+pub struct JanelaAberta {
+    id: isize,
+    titulo: String,
+    /// Nome do executável sem extensão.
+    app: String,
+}
+
+/// Janelas que o Alt+Tab mostraria, da mais à frente para a mais atrás; as do Yurin viram uma só
+/// (id 0), sem o menu rápido e o teclado virtual.
+#[tauri::command]
+pub fn listar_janelas() -> Vec<JanelaAberta> {
+    let proprio = std::process::id();
+    let mut lista = Vec::new();
+    let mut tem_yurin = false;
+    for janela in so::janelas_abertas() {
+        let Some((pid, exe)) = so::processo_da_janela(janela) else { continue };
+        if pid == proprio {
+            if !std::mem::replace(&mut tem_yurin, true) {
+                lista.push(JanelaAberta { id: 0, titulo: "Yurin".into(), app: "Yurin".into() });
+            }
+            continue;
+        }
+        let app = exe.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        lista.push(JanelaAberta { id: janela, titulo: so::titulo(janela), app });
+    }
+    lista
+}
+
 /// Fecha (como o X) a janela externa que estava na frente quando o menu rápido abriu.
 #[tauri::command]
 pub fn fechar_janela_anterior() -> Result<(), String> {
@@ -535,6 +565,50 @@ mod so {
         1
     }
 
+    unsafe extern "system" fn juntar_janela(janela: HWND, dados: isize) -> i32 {
+        use windows_sys::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_CLOAKED};
+        use windows_sys::Win32::UI::WindowsAndMessaging::{
+            GetClassNameW, GetWindow, GetWindowLongPtrW, GetWindowTextLengthW, IsWindowVisible, GWL_EXSTYLE, GW_OWNER,
+            WS_EX_TOOLWINDOW,
+        };
+        // SAFETY: `dados` é o &mut Vec passado por `janelas_abertas`, vivo durante o EnumWindows.
+        let lista = unsafe { &mut *(dados as *mut Vec<isize>) };
+        // SAFETY: HWND vindo do próprio EnumWindows; os buffers têm o tamanho informado.
+        let entra = unsafe {
+            let mut oculta = 0u32;
+            DwmGetWindowAttribute(janela, DWMWA_CLOAKED as u32, (&mut oculta as *mut u32).cast(), 4);
+            let mut classe = [0u16; 32];
+            let n = GetClassNameW(janela, classe.as_mut_ptr(), classe.len() as i32).max(0) as usize;
+            IsWindowVisible(janela) != 0
+                && GetWindow(janela, GW_OWNER).is_null()
+                && GetWindowTextLengthW(janela) > 0
+                && GetWindowLongPtrW(janela, GWL_EXSTYLE) as u32 & WS_EX_TOOLWINDOW == 0
+                && oculta == 0
+                && String::from_utf16_lossy(&classe[..n]) != "Progman"
+        };
+        if entra {
+            lista.push(janela as isize);
+        }
+        1
+    }
+
+    /// Janelas de app (como no Alt+Tab), na ordem de empilhamento.
+    pub fn janelas_abertas() -> Vec<isize> {
+        use windows_sys::Win32::UI::WindowsAndMessaging::EnumWindows;
+        let mut lista: Vec<isize> = Vec::new();
+        // SAFETY: o callback só usa `lista` enquanto o EnumWindows roda.
+        unsafe { EnumWindows(Some(juntar_janela), &mut lista as *mut Vec<isize> as isize) };
+        lista
+    }
+
+    pub fn titulo(janela: isize) -> String {
+        use windows_sys::Win32::UI::WindowsAndMessaging::GetWindowTextW;
+        let mut buffer = [0u16; 512];
+        // SAFETY: o buffer tem o tamanho informado; HWND inválido devolve 0.
+        let n = unsafe { GetWindowTextW(janela as HWND, buffer.as_mut_ptr(), buffer.len() as i32) }.max(0) as usize;
+        String::from_utf16_lossy(&buffer[..n])
+    }
+
     /// Janela principal visível mais à frente do executável, se houver.
     pub fn janela_do_exe(exe: &std::path::Path) -> Option<isize> {
         use windows_sys::Win32::UI::WindowsAndMessaging::EnumWindows;
@@ -633,6 +707,12 @@ mod so {
     }
     pub fn janela_do_exe(_exe: &std::path::Path) -> Option<isize> {
         None
+    }
+    pub fn janelas_abertas() -> Vec<isize> {
+        Vec::new()
+    }
+    pub fn titulo(_janela: isize) -> String {
+        String::new()
     }
     pub fn tela_cheia(_janela: isize) -> bool {
         false

@@ -1,14 +1,24 @@
 //! Menu rápido: janela `menu` transparente e sempre no topo, aberta pelo botão Guia (ou F1 no Yurin)
 //! sobre qualquer janela, sem injeção em processos. Enquanto aberta, o controle vai só para ela; ao
-//! fechar, o foco volta para a janela que estava na frente (o jogo, um app ou o próprio Yurin).
+//! fechar, o foco volta para a janela que estava na frente (o jogo, um app ou o próprio Yurin). Segurar o
+//! Guia abre a mesma janela na tela do seletor de janelas (como o Alt+Tab).
 
 use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
 
+use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 pub const ROTULO: &str = "menu";
 /// Avisa a UI do menu para recarregar a sessão e pôr o foco no primeiro item.
 const EVENTO_ABERTO: &str = "menu-rapido-aberto";
+
+/// Tela em que o menu abre: o menu rápido ou o seletor de janelas.
+#[derive(Serialize, Clone, Copy)]
+#[serde(rename_all = "camelCase")]
+pub enum Tela {
+    Menu,
+    Janelas,
+}
 
 static ABERTO: AtomicBool = AtomicBool::new(false);
 /// HWND da janela que estava na frente quando o menu abriu.
@@ -46,7 +56,7 @@ pub fn criar(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
-pub fn abrir(app: &AppHandle) {
+pub fn abrir(app: &AppHandle, tela: Tela) {
     let Some(menu) = app.get_webview_window(ROTULO) else { return };
     if ABERTO.swap(true, Ordering::SeqCst) {
         return;
@@ -59,7 +69,7 @@ pub fn abrir(app: &AppHandle) {
         let _ = menu.set_position(*monitor.position());
         let _ = menu.set_size(*monitor.size());
     }
-    let _ = app.emit_to(ROTULO, EVENTO_ABERTO, ());
+    let _ = app.emit_to(ROTULO, EVENTO_ABERTO, tela);
     let _ = menu.show();
     let _ = menu.set_always_on_top(true);
     let _ = menu.set_focus();
@@ -78,13 +88,20 @@ pub fn fechar(app: &AppHandle, devolver_foco: bool) {
     }
 }
 
-pub fn alternar(app: &AppHandle) {
-    if aberto() { fechar(app, true) } else { abrir(app) }
-}
-
 #[tauri::command]
 pub fn abrir_menu_rapido(app: AppHandle) {
-    abrir(&app);
+    abrir(&app, Tela::Menu);
+}
+
+/// Fecha o menu e põe na frente a janela escolhida no seletor (0 é o Yurin).
+#[tauri::command]
+pub fn alternar_para_janela(app: AppHandle, id: isize) {
+    if id == 0 {
+        crate::trazer_janela(&app);
+        return;
+    }
+    fechar(&app, false);
+    crate::entrada::focar(id);
 }
 
 /// Fecha o menu e volta para o que estava na frente.

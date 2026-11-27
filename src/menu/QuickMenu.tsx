@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { listen } from "@tauri-apps/api/event";
 import { FocusContext, setFocus, useFocusable } from "@noriginmedia/norigin-spatial-navigation";
-import { CircleX, Gamepad2, House, Keyboard, Power, Undo2, X } from "lucide-react";
+import { ArrowLeftRight, CircleX, Gamepad2, House, Keyboard, Power, Undo2, X } from "lucide-react";
 import { ActionButton } from "../components/ActionButton";
 import { Toggle } from "../components/Toggle";
 import { ButtonHints } from "../components/ButtonHints";
+import { SeletorJanelas, chaveDaJanela } from "./SeletorJanelas";
 import { onAction } from "../input/actions";
 import { tocar } from "../feedback/sons";
 import { carregarConfig } from "../settings/config";
@@ -16,9 +17,11 @@ import {
   fecharJogo,
   fecharMenuRapido,
   irParaYurin,
+  listarJanelas,
   perfilDaJanela,
   sessaoAtual,
   temNucleo,
+  type JanelaAberta,
   type PerfilJanela,
   type SessaoAtual,
 } from "../library/api";
@@ -28,10 +31,17 @@ import { textoDoErro } from "../i18n/erros";
 const PRIMEIRO = "menu-primeiro";
 const FECHAR_JOGO = "menu-fechar-jogo";
 const CONFIRMAR = "menu-confirmar";
+const TROCAR = "menu-trocar-janela";
+
+/** Tela em que o menu abre: o núcleo manda "janelas" quando o Guia é segurado. */
+type Tela = "menu" | "janelas";
+// No navegador, `?menu&janelas` mostra o seletor de janelas.
+const TELA_INICIAL: Tela = new URLSearchParams(location.search).has("janelas") ? "janelas" : "menu";
 
 // Menu rápido: janela própria, transparente e sempre no topo, que o botão Guia abre sobre qualquer
 // janela. Mostra a hora e o jogo em andamento; volta para ele, abre o Yurin ou fecha o jogo. Sobre um
-// app externo, liga ou desliga o mouse virtual nele (perfil de controle por app).
+// app externo, liga ou desliga o mouse virtual nele (perfil de controle por app). Segurar o Guia abre
+// direto o seletor de janelas, que também se abre por um botão do menu.
 export function QuickMenu() {
   const { t, i18n } = useTranslation();
   const [sessao, setSessao] = useState<SessaoAtual | null>(null);
@@ -39,14 +49,24 @@ export function QuickMenu() {
   const [confirmando, setConfirmando] = useState(false);
   const [mensagem, setMensagem] = useState<string | null>(null);
   const [agora, setAgora] = useState(() => Date.now());
+  const [tela, setTela] = useState<Tela>("menu");
+  const [janelas, setJanelas] = useState<JanelaAberta[]>([]);
+  // O seletor aberto pelo botão do menu volta ao menu com B; aberto pelo Guia, fecha.
+  const doMenu = useRef(false);
   const { ref, focusKey } = useFocusable({ focusKey: "menu-rapido", isFocusBoundary: true });
 
   // Cada abertura começa do zero: sessão atual, sem confirmação pendente e foco no primeiro item.
-  const preparar = useCallback(async () => {
+  const preparar = useCallback(async (inicial: Tela) => {
     setConfirmando(false);
     setMensagem(null);
     setAgora(Date.now());
     void carregarConfig();
+    doMenu.current = false;
+    if (inicial === "janelas") {
+      await mostrarJanelas();
+      return;
+    }
+    setTela("menu");
     const [atual, janela] = await Promise.all([
       sessaoAtual().catch(() => null),
       perfilDaJanela().catch(() => null),
@@ -57,9 +77,9 @@ export function QuickMenu() {
   }, []);
 
   useEffect(() => {
-    void preparar();
+    void preparar(TELA_INICIAL);
     if (!temNucleo) return;
-    const parar = listen("menu-rapido-aberto", () => void preparar());
+    const parar = listen<Tela>("menu-rapido-aberto", (e) => void preparar(e.payload));
     return () => void parar.then((fn) => fn());
   }, [preparar]);
 
@@ -71,6 +91,15 @@ export function QuickMenu() {
   useEffect(() => {
     if (confirmando) setFocus(CONFIRMAR);
   }, [confirmando]);
+
+  // Mostra o seletor com o foco na segunda janela (a anterior à da frente), como no Alt+Tab.
+  async function mostrarJanelas() {
+    const lista = await listarJanelas().catch(() => []);
+    setJanelas(lista);
+    setTela("janelas");
+    const alvo = lista[1] ?? lista[0];
+    if (alvo) window.requestAnimationFrame(() => setFocus(chaveDaJanela(alvo.id)));
+  }
 
   const fechar = useCallback(() => {
     tocar("voltar");
@@ -87,13 +116,17 @@ export function QuickMenu() {
     () =>
       onAction((acao) => {
         if (acao === "back") {
-          if (confirmando) {
+          if (tela === "janelas" && doMenu.current) {
+            tocar("voltar");
+            setTela("menu");
+            window.requestAnimationFrame(() => setFocus(TROCAR));
+          } else if (confirmando) {
             tocar("voltar");
             cancelar();
           } else fechar();
         } else if (acao === "menu") fechar();
       }),
-    [confirmando, cancelar, fechar],
+    [confirmando, cancelar, fechar, tela],
   );
 
   const encerrarJogo = async () => {
@@ -145,7 +178,7 @@ export function QuickMenu() {
             <span className="menu-dia">{dia}</span>
           </header>
 
-          {sessao && (
+          {tela === "menu" && sessao && (
             <section className="menu-sessao">
               <span className="menu-rotulo">
                 <Gamepad2 aria-hidden /> {t("menuRapido.jogandoAgora")}
@@ -155,7 +188,9 @@ export function QuickMenu() {
             </section>
           )}
 
-          {confirmando && sessao ? (
+          {tela === "janelas" ? (
+            <SeletorJanelas janelas={janelas} />
+          ) : confirmando && sessao ? (
             <section className="menu-confirmacao" role="alertdialog" aria-label={t("menuRapido.fecharJogo")}>
               <p>{t("menuRapido.confirmarFechar", { titulo: sessao.titulo })}</p>
               <div className="menu-acoes">
@@ -176,6 +211,16 @@ export function QuickMenu() {
                 label={t("menuRapido.abrirYurin")}
                 icon={<House />}
                 onSelect={() => void irParaYurin()}
+              />
+              <ActionButton
+                focusKey={TROCAR}
+                estilo="secundaria"
+                label={t("menuRapido.trocarJanela")}
+                icon={<ArrowLeftRight />}
+                onSelect={() => {
+                  doMenu.current = true;
+                  void mostrarJanelas();
+                }}
               />
               <ActionButton
                 estilo="secundaria"
@@ -216,7 +261,12 @@ export function QuickMenu() {
             </p>
           )}
 
-          <ButtonHints abas={false} voltar={confirmando ? "menuRapido.cancelar" : "dicas.fechar"} />
+          <ButtonHints
+            abas={false}
+            voltar={
+              confirmando ? "menuRapido.cancelar" : tela === "janelas" && doMenu.current ? "dicas.voltar" : "dicas.fechar"
+            }
+          />
         </aside>
       </FocusContext.Provider>
     </div>

@@ -211,6 +211,16 @@ export const perfilDaJanela = () =>
 export const definirMouseVirtual = (ligado: boolean) => chamar("definir_mouse_virtual", { ligado }, undefined);
 /** Fecha (como o X) o app externo que estava na frente quando o menu rápido abriu. */
 export const fecharJanelaAnterior = () => chamar("fechar_janela_anterior", undefined, undefined);
+/** Janela aberta para o seletor de janelas; `id` 0 é o Yurin. */
+export type JanelaAberta = { id: number; titulo: string; app: string };
+const janelasDeExemplo: JanelaAberta[] = [
+  { id: 11, titulo: "Aurora Drift", app: "AuroraDrift" },
+  { id: 0, titulo: "Yurin", app: "Yurin" },
+  { id: 12, titulo: "Página inicial - Brave", app: "brave" },
+  { id: 13, titulo: "Bluetooth e dispositivos", app: "SystemSettings" },
+];
+export const listarJanelas = () => chamar<JanelaAberta[]>("listar_janelas", undefined, comExemplo ? janelasDeExemplo : []);
+export const alternarParaJanela = (id: number) => chamar("alternar_para_janela", { id }, undefined);
 /** Perfil de controle de um app da Biblioteca, pelo executável (página do app). */
 export const mouseVirtualDoExe = (caminho: string) => chamar<boolean>("mouse_virtual_do_exe", { caminho }, comExemplo);
 export const definirMouseVirtualDoExe = (caminho: string, ligado: boolean) =>
