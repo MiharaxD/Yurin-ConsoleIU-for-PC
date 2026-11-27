@@ -9,17 +9,18 @@
 - **Mouse virtual:** perfil por executável (`perfis_controle`), trocado no menu rápido ou na página do app; analógico esquerdo move, direito rola, por SendInput.
 - **Teclado virtual:** janela `teclado`; abre pelo Select (modos Interface e Mouse) ou pelo menu rápido; digita na janela da frente sem roubar o foco.
 - **Configurações do sistema:** Áudio (volume, mudo, saída padrão); Rede (Wi-Fi: listar, conectar WPA/WPA2/WPA3 pessoal ou aberta, desconectar; Bluetooth e outras opções abrem no Windows); Tela (resolução, Hz, HDR, monitor; troca provisória com confirmação de 15 s); Energia (planos; suspender, reiniciar, desligar com confirmação). Seção Sistema em Configurações também abre páginas do Configurações do Windows. Só leituras testadas no PC de desenvolvimento (desktop sem Wi-Fi).
-- **Arquivos:** Locais (pastas do usuário, discos, pastas de ROMs dos emuladores); navegar, abrir, copiar, recortar, colar, renomear, criar pasta, Lixeira com confirmação, extrair .zip/.7z, "Adicionar como ROM" e "Adicionar como jogo/app"; ocultos por config. Cópia e movimento confirmados numa pasta temporária; navegação e painel confirmados no navegador (`?exemplo`).
+- **Arquivos:** Locais (pastas do usuário, discos, pastas de ROMs dos emuladores); navegar, abrir, copiar, recortar, colar, renomear, criar pasta, Lixeira com confirmação, extrair .zip/.7z, "Adicionar como ROM" e "Adicionar como jogo/app"; ocultos por config. Testado no app real (Lixeira incluída); cópia e movimento também conferidos numa pasta temporária.
 - **Não confirmado:**
-  - Aba Web: abrir o Brave pelo app (tela cheia, foco, mouse virtual nele); janela sem roubar o foco no WebView2.
-  - Teclado virtual: digitação por SendInput em app real; transparência da janela; controle físico nele.
+  - Aba Web: Brave na frente e em tela cheia, inclusive já aberto (corrigido, não reconfirmado); mouse virtual nele; janela sem roubar o foco no WebView2.
+  - Teclado virtual: transparência da janela; controle físico nele.
   - Menu rápido: transparência da janela `menu` no WebView2 (não vista aberta); sobre jogo real (Guia, foco, fechar jogo); `SetForegroundWindow` devolvendo o foco ao jogo; Windows negando o foco.
-  - Mouse virtual: controle físico com app real (movimento, cliques, atalhos, rolagem); aceleração do ponteiro; SendInput em janelas elevadas (UIPI); jogos com anticheat que recusam entrada simulada.
+  - Mouse virtual: app aberto pelo Yurin (corrigido, falta reconfirmar com o Dorion); controle físico com app real (movimento, cliques, atalhos, rolagem); aceleração do ponteiro; SendInput em janelas elevadas (UIPI); jogos com anticheat que recusam entrada simulada.
+  - Configurações: rolagem acompanha o foco (corrigido; conferido só em `?exemplo`).
   - Configurações do sistema: ações que alteram o sistema (troca de saída, volume, modo de tela, HDR, Wi-Fi, plano, desligar); Wi-Fi (PC sem Wi-Fi); abrir páginas do Windows pelo controle.
   - Biblioteca: importadores da Epic, GOG, EA, Ubisoft e Battle.net com dados reais (nenhum instalado aqui); `uplay://launch/<id>/0`; filtro do EA por `__Installer`; lista de produtos da Battle.net (só casa uid exato); tipo `FileTask` do GOG; esquema do Galaxy; DLC do GOG na lista da conta (sem filtro); uid da GOG e da Epic contra o IGDB; ids de `external_game_sources` (resolvidos pelo nome); filtro `external_game_source`; `steam://install`; instalar Epic e Ubisoft pelo `iniciar`.
   - Serviços externos sem credencial na máquina: IGDB, ScreenScraper (chamadas, host das mídias, se exigem credenciais na query), SteamGridDB (depende da chave do usuário), Web API da Steam.
   - Emuladores: abrir ROM com emulador real; flags `-f` do RetroArch e do mGBA (prováveis).
-  - Arquivos: Lixeira real; abrir arquivo pelo app (programa padrão); extrair .7z real; colar com conflito pelo app; recusa de item que não cabe na Lixeira (`nao-cabe-na-lixeira`); "Adicionar como ROM" com emulador real; pastas grandes; discos removíveis.
+  - Arquivos: abrir arquivo pelo app (programa padrão); extrair .7z real; colar com conflito pelo app; recusa de item que não cabe na Lixeira (`nao-cabe-na-lixeira`); "Adicionar como ROM" com emulador real; pastas grandes; discos removíveis.
   - Build: instalador com DLL e licença do SDL3 (`tauri build` não rodado).
 
 ## Pendências (prioridade)

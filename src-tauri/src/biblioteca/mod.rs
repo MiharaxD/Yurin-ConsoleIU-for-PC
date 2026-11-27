@@ -365,7 +365,7 @@ pub fn iniciar_jogo(app: AppHandle, banco: State<'_, Banco>, id: String) -> Resu
 
     conn.execute("UPDATE jogos SET ultima_partida = ?1 WHERE id = ?2", params![agora(), id]).map_err(erro)?;
     if let Some(pasta) = pasta {
-        sessao::vigiar(app.clone(), id, PathBuf::from(pasta));
+        sessao::vigiar(app.clone(), id, PathBuf::from(pasta), loja == "app");
     }
     Ok(())
 }

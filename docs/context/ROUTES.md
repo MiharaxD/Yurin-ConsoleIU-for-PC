@@ -19,7 +19,7 @@ Caminhos confirmados no código. Comandos ficam no `CLAUDE.md`.
   - `src/pages/Arquivos.tsx`: Locais (sem caminho) ou pasta; `PainelArquivo` (opções do item, foco preso); cabeçalho e lista paginada. `src/components/LinhaArquivo.tsx`: linha focável com botão de opções.
   - `src/arquivos/`: `area.ts` (área de transferência interna do Yurin); `caminhos.ts` (juntar, pasta acima, extensão; `casaExtensoes` = regra do núcleo).
 - **Cuidados:**
-  - Focáveis usam `useFocusable`; o foco visível é `.focused`. Fileiras em `FocusContext.Provider`.
+  - Focáveis usam `useFocusable`; o foco visível é `.focused`. Fileiras em `FocusContext.Provider`. Ao receber foco, o componente faz `scrollIntoView` (rolagem das Configurações).
   - Tela que pode ficar sob outra chama `focarInicial(padrao)`; o foco nunca cai em campo de texto (`Settings` começa num interruptor).
   - Arquivos: ao subir de pasta, o foco volta à pasta de origem (`substituirTela({ tipo: "pasta", foco })`). `setFocus` não é síncrono: não ler o foco logo depois.
   - `?menu` e `?teclado` no navegador mostram essas janelas; `?exemplo` (só `npm run dev`) traz sessão de exemplo.
@@ -44,7 +44,7 @@ Caminhos confirmados no código. Comandos ficam no `CLAUDE.md`.
     - `arte.rs`: cópia em `midia\`, cor da capa; `definir_arte_arquivo`, `remover_arte`.
     - `steamgriddb.rs`: API v2; id da loja antes do título; `completar_artes`. `screenscraper.rs`: API v2; ROM por hash (até 128 MiB). `buscar_artes` junta as duas (`OpcaoArte.fonte`).
     - `igdb.rs`: API v4, token da Twitch só em memória; `completar_metadados`, `buscar_metadados`, `igdb_configurado`, `definir_credenciais_igdb`.
-    - `sessao.rs`: vigia o processo do jogo; `sessao_atual` e `fechar_jogo` (sysinfo, sem injeção) alimentam o menu rápido.
+    - `sessao.rs`: vigia o processo do jogo; `sessao_atual` e `fechar_jogo` (sysinfo, sem injeção) alimentam o menu rápido. `em_jogo` ignora sessões de app (`SessaoAtual.app`).
     - `steam.rs` (VDF, `tempos()`), `epic.rs`, `gog.rs`, `ea.rs`, `ubisoft.rs`, `battlenet.rs`: importadores de instalados. `registro.rs` (Uninstall); `vdf.rs`.
 - **Cuidados:**
   - Reimportar e contas nunca apagam jogos (`DECISIONS.md`); conta grava `instalado = 0` com `ON CONFLICT DO NOTHING`.
@@ -58,7 +58,7 @@ Caminhos confirmados no código. Comandos ficam no `CLAUDE.md`.
 
 ## Entrada e controle
 - **Ir direto para:**
-  - `src-tauri/src/entrada.rs`: modo pela janela da frente (`modo()`, com cache); `perfil_do_exe` (`perfis_controle`; sem linha: app do Yurin = mouse, resto = nenhum); `acao()`; `MouseVirtual`; helpers do teclado (`janela_da_frente`, `focar`, `digitar_texto`, `tocar_tecla`); módulo `so` (Win32); comandos `perfil_da_janela`, `definir_mouse_virtual` (menu rápido), `mouse_virtual_do_exe`, `definir_mouse_virtual_do_exe` (página do app, botão em `GamePage`); `garantir_perfil_mouse` (usado pela aba Web e pelas páginas do Windows); testes.
+  - `src-tauri/src/entrada.rs`: modo pela janela da frente (`modo()`, com cache); `perfil_do_exe` (`perfis_controle`; sem linha: app do Yurin = mouse, resto = nenhum); `acao()`; `MouseVirtual`; helpers de janela (`janela_da_frente`, `focar`, `janela_do_exe`, `tela_cheia`, `permitir_foco`, `digitar_texto`, `tocar_tecla`); módulo `so` (Win32); comandos `perfil_da_janela`, `definir_mouse_virtual` (menu rápido), `mouse_virtual_do_exe`, `definir_mouse_virtual_do_exe` (página do app, botão em `GamePage`); `garantir_perfil_mouse` (usado pela aba Web e pelas páginas do Windows); testes.
   - `src-tauri/src/controle.rs`: SDL3 em thread própria; a cada volta escolhe modo e destino (`enviar()`: `controle`, `controle-menu`, `controle-teclado`); Select → `teclado::alternar_pelo_controle`; Guia → `menu::alternar`; `vibrar_controle`; testes.
   - `src-tauri/src/teclado.rs`: janela `teclado` (`criar`, escondida no setup); `abrir`, `fechar`, `alternar_pelo_controle`; comandos `abrir_teclado` (fecha o menu rápido), `fechar_teclado`, `digitar`, `tecla_especial`; testes.
   - `src/input/gamepad.ts`: `controle` no Tauri, Gamepad API no navegador; `pressionar()` vira teclas ou ações; repete direções. `actions.ts`: barramento (`back`, `tabPrev`, `tabNext`, `menu`).
@@ -76,7 +76,7 @@ Caminhos confirmados no código. Comandos ficam no `CLAUDE.md`.
   - `src-tauri/src/sistema/`: Configurações do sistema. `mod.rs`: `em_thread_com`, `de_utf16`, `pagina()` (lista fechada de `ms-settings:`), `abrir_configuracao_windows(paginaId)`, teste ignorado `sistema_do_pc`. `audio.rs`: `estado_audio`, `definir_volume`, `definir_mudo`, `definir_saida` (IPolicyConfig). `wifi.rs`: `estado_wifi`, `buscar_redes`, `conectar_wifi(ssid, senha?)`, `desconectar_wifi` (WLAN API). `tela.rs`: `monitores`, `aplicar_modo`, `manter_modo(token)`, `reverter_modo`, `definir_hdr` (GDI e DisplayConfig). `energia.rs`: `planos_de_energia`, `definir_plano_de_energia`, `energia(acao)`.
   - `src-tauri/src/menu.rs`: janela `menu` (escondida no setup, fora do `tauri.conf.json`); `abrir` (fecha o teclado), `fechar(devolver_foco)`, `alternar`; comandos `abrir_menu_rapido`, `fechar_menu_rapido`, `ir_para_yurin`.
   - `src-tauri/src/arquivos.rs`: aba Arquivos. `listar_pasta(caminho, ocultos)`, `locais_arquivos` (pastas conhecidas e discos; rede fica de fora), `abrir_arquivo`, `criar_pasta`, `renomear` (`nome_valido`), `colar(origens, destino, mover)`, `para_lixeira`, `extrair` (.zip e .7z). `em_thread_sta` roda o `IFileOperation`; testes e teste ignorado `arquivos_do_pc`.
-  - `src-tauri/src/web.rs`: aba Web. `localizar` (config `brave_caminho` → registro App Paths → `%ProgramFiles%`, `%ProgramFiles(x86)%`, `%LOCALAPPDATA%`); comandos `caminho_brave`, `definir_brave`, `normalizar_endereco`, `abrir_brave`; `endereco_para_url`; teste ignorado `brave_do_pc`. `abrir_brave` põe `--start-fullscreen` salvo `web_tela_cheia` = "0" e chama `garantir_perfil_mouse`.
+  - `src-tauri/src/web.rs`: aba Web. `localizar` (config `brave_caminho` → registro App Paths → `%ProgramFiles%`, `%ProgramFiles(x86)%`, `%LOCALAPPDATA%`); comandos `caminho_brave`, `definir_brave`, `normalizar_endereco`, `abrir_brave`; `endereco_para_url`; teste ignorado `brave_do_pc`. `abrir_brave` põe `--start-fullscreen` salvo `web_tela_cheia` = "0", chama `garantir_perfil_mouse` e `permitir_foco`; `trazer_brave` (thread) espera a janela, a põe na frente e, com Brave já aberto, manda F11 se não estiver em tela cheia.
   - `src-tauri/Cargo.toml`: `reqwest` com native-tls (rustls exigiria cmake); `tokio` com `time` (IGDB); `windows-sys` (foco e entrada); `windows` e `windows-core` 0.62 (mesma versão do Tauri; sistema e arquivos); `winreg` (registro); `zip` e `sevenz-rust2` (extração). `capabilities/default.json`: permissões de `main`, `menu` e `teclado`.
 - **Cuidados:**
   - `sistema/`: chamadas COM passam por `em_thread_com`; só `manter_modo` grava a tela no registro; Wi-Fi com serviço WLAN parado (erro 1062) = sem Wi-Fi.

@@ -30,6 +30,9 @@ pub struct SessaoAtual {
     desde: i64,
     #[serde(skip)]
     pasta: String,
+    /// App (loja "app"): mede o tempo e pode ser fechado, mas o controle segue o perfil dele (mouse virtual).
+    #[serde(skip)]
+    app: bool,
 }
 
 static ATUAL: Mutex<Option<SessaoAtual>> = Mutex::new(None);
@@ -38,9 +41,10 @@ fn atual() -> Option<SessaoAtual> {
     ATUAL.lock().ok().and_then(|a| a.clone())
 }
 
-/// Se o executável pertence à partida em andamento (o controle não age sobre o jogo).
+/// Se o executável pertence ao jogo em andamento (o controle não age sobre o jogo). Apps abertos pelo
+/// Yurin não contam: neles vale o perfil de controle.
 pub fn em_jogo(exe: &Path) -> bool {
-    atual().is_some_and(|s| dentro(exe, &s.pasta))
+    atual().is_some_and(|s| !s.app && dentro(exe, &s.pasta))
 }
 
 /// Jogo em andamento (o último aberto pelo Yurin que ainda roda), se houver.
@@ -85,7 +89,7 @@ fn dentro(exe: &Path, pasta: &str) -> bool {
     exe.to_string_lossy().to_lowercase().starts_with(pasta)
 }
 
-pub fn vigiar(app: AppHandle, id: String, pasta: PathBuf) {
+pub fn vigiar(app: AppHandle, id: String, pasta: PathBuf, eh_app: bool) {
     // Pasta normalizada em minúsculas e com separador no fim, para não casar "Jogo" com "Jogo 2".
     let mut pasta = pasta.to_string_lossy().to_lowercase();
     if !pasta.ends_with('\\') {
@@ -108,7 +112,7 @@ pub fn vigiar(app: AppHandle, id: String, pasta: PathBuf) {
             .and_then(|c| c.query_row("SELECT titulo FROM jogos WHERE id = ?1", params![id], |r| r.get(0)).optional().ok().flatten())
             .unwrap_or_default();
         if let Ok(mut a) = ATUAL.lock() {
-            *a = Some(SessaoAtual { id: id.clone(), titulo, desde: agora(), pasta: pasta.clone() });
+            *a = Some(SessaoAtual { id: id.clone(), titulo, desde: agora(), pasta: pasta.clone(), app: eh_app });
         }
 
         let inicio = Instant::now();

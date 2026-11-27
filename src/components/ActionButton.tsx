@@ -24,7 +24,10 @@ export function ActionButton({ label, icon, onSelect, focusKey, disabled, estilo
   const { ref, focused, focusSelf } = useFocusable({
     focusKey,
     onEnterPress: selecionar,
-    onFocus: () => tocar("mover"),
+    onFocus: () => {
+      tocar("mover");
+      ref.current?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+    },
   });
 
   const classes = ["action", estilo, ativo && "ativo", focused && "focused"].filter(Boolean).join(" ");

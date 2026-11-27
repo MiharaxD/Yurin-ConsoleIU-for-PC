@@ -32,7 +32,10 @@ export function Slider({ label, valor, onChange, min = 0, max = 100, passo = 5, 
       }
       return true;
     },
-    onFocus: () => tocar("mover"),
+    onFocus: () => {
+      tocar("mover");
+      ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    },
   });
 
   return (

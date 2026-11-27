@@ -4,6 +4,7 @@
 //! na primeira vez (sem sobrescrever o que o usuário escolheu no menu rápido).
 
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use rusqlite::{params, Connection, OptionalExtension};
 use tauri::State;
@@ -124,7 +125,8 @@ pub fn abrir_brave(banco: State<'_, Banco>, texto: Option<String>) -> Result<(),
     let conn = banco.conn()?;
     let exe = localizar(&conn).ok_or_else(|| "brave-nao-encontrado".to_string())?;
     let mut comando = std::process::Command::new(&exe);
-    if ler(&conn, CHAVE_TELA_CHEIA).as_deref() != Some("0") {
+    let tela_cheia = ler(&conn, CHAVE_TELA_CHEIA).as_deref() != Some("0");
+    if tela_cheia {
         comando.arg("--start-fullscreen");
     }
     if let Some(url) = texto.as_deref().and_then(endereco_para_url) {
@@ -132,9 +134,37 @@ pub fn abrir_brave(banco: State<'_, Banco>, texto: Option<String>) -> Result<(),
     }
     crate::entrada::garantir_perfil_mouse(&conn, &exe);
     drop(conn);
+    // Com o Brave já aberto, ele só abre uma aba na janela existente e ignora `--start-fullscreen`.
+    let ja_aberto = crate::entrada::janela_do_exe(&exe).is_some();
+    crate::entrada::permitir_foco();
     comando.spawn().map_err(erro)?;
+    std::thread::spawn(move || trazer_brave(&exe, ja_aberto && tela_cheia));
     Ok(())
 }
+
+/// Espera a janela do Brave e a põe na frente (o Windows costuma deixá-la atrás do Yurin). Se ela já
+/// existia, pede a tela cheia com F11 quando ainda não está.
+fn trazer_brave(exe: &Path, pedir_tela_cheia: bool) {
+    const TENTATIVAS: u32 = 60;
+    const INTERVALO: Duration = Duration::from_millis(250);
+    for _ in 0..TENTATIVAS {
+        std::thread::sleep(INTERVALO);
+        let Some(janela) = crate::entrada::janela_do_exe(exe) else { continue };
+        // Dá tempo de a aba nova abrir antes de mexer na janela.
+        std::thread::sleep(Duration::from_millis(400));
+        let janela = crate::entrada::janela_do_exe(exe).unwrap_or(janela);
+        crate::entrada::focar(janela);
+        if pedir_tela_cheia && !crate::entrada::tela_cheia(janela) {
+            std::thread::sleep(Duration::from_millis(200));
+            if crate::entrada::janela_da_frente() == janela {
+                crate::entrada::tocar_tecla(VK_F11);
+            }
+        }
+        return;
+    }
+}
+
+const VK_F11: u16 = 0x7A;
 
 #[cfg(test)]
 mod testes {

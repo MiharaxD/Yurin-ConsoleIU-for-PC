@@ -172,9 +172,23 @@ pub fn janela_da_frente() -> isize {
     so::janela_da_frente()
 }
 
-/// Põe a janela na frente, se ainda existir.
+/// Põe a janela na frente (restaurando se minimizada), se ainda existir.
 pub fn focar(janela: isize) {
     so::focar(janela);
+}
+
+/// Janela principal mais à frente do executável (ex.: o Brave), se houver.
+pub fn janela_do_exe(exe: &Path) -> Option<isize> {
+    so::janela_do_exe(exe)
+}
+
+pub fn tela_cheia(janela: isize) -> bool {
+    so::tela_cheia(janela)
+}
+
+/// Chamar antes de abrir um programa que deve vir para a frente.
+pub fn permitir_foco() {
+    so::permitir_foco();
 }
 
 /// Digita o texto na janela da frente como caracteres Unicode (independe do layout do teclado).
@@ -398,15 +412,76 @@ mod so {
     }
 
     pub fn focar(janela: isize) {
-        use windows_sys::Win32::UI::WindowsAndMessaging::{IsWindow, SetForegroundWindow};
+        use windows_sys::Win32::UI::WindowsAndMessaging::{IsIconic, IsWindow, SetForegroundWindow, ShowWindow, SW_RESTORE};
         if janela == 0 {
             return;
         }
-        // SAFETY: IsWindow aceita qualquer valor; só pede o foco se a janela ainda existe.
+        // SAFETY: IsWindow aceita qualquer valor; só mexe na janela se ela ainda existe.
         unsafe {
             if IsWindow(janela as HWND) != 0 {
+                if IsIconic(janela as HWND) != 0 {
+                    ShowWindow(janela as HWND, SW_RESTORE);
+                }
                 SetForegroundWindow(janela as HWND);
             }
+        }
+    }
+
+    /// Deixa o próximo processo aberto pelo Yurin trazer a própria janela para a frente.
+    pub fn permitir_foco() {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{AllowSetForegroundWindow, ASFW_ANY};
+        // SAFETY: sem ponteiros; só falha se o Yurin não tiver o direito de dar o foco.
+        unsafe { AllowSetForegroundWindow(ASFW_ANY) };
+    }
+
+    struct Busca {
+        exe: String,
+        achada: isize,
+    }
+
+    unsafe extern "system" fn testar_janela(janela: HWND, dados: isize) -> i32 {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{GetWindow, GetWindowTextLengthW, IsWindowVisible, GW_OWNER};
+        // SAFETY: `dados` é o &mut Busca passado por `janela_do_exe`, vivo durante o EnumWindows.
+        let busca = unsafe { &mut *(dados as *mut Busca) };
+        // SAFETY: HWND vindo do próprio EnumWindows.
+        let principal = unsafe {
+            IsWindowVisible(janela) != 0 && GetWindow(janela, GW_OWNER).is_null() && GetWindowTextLengthW(janela) > 0
+        };
+        if principal && processo_da_janela(janela as isize).is_some_and(|(_, exe)| exe.to_string_lossy().to_lowercase() == busca.exe) {
+            busca.achada = janela as isize;
+            return 0; // a primeira na ordem de empilhamento é a mais à frente
+        }
+        1
+    }
+
+    /// Janela principal visível mais à frente do executável, se houver.
+    pub fn janela_do_exe(exe: &std::path::Path) -> Option<isize> {
+        use windows_sys::Win32::UI::WindowsAndMessaging::EnumWindows;
+        let mut busca = Busca { exe: exe.to_string_lossy().to_lowercase(), achada: 0 };
+        // SAFETY: o callback só usa `busca` enquanto o EnumWindows roda.
+        unsafe { EnumWindows(Some(testar_janela), &mut busca as *mut Busca as isize) };
+        (busca.achada != 0).then_some(busca.achada)
+    }
+
+    /// Se a janela cobre o monitor inteiro em que está.
+    pub fn tela_cheia(janela: isize) -> bool {
+        use windows_sys::Win32::Foundation::RECT;
+        use windows_sys::Win32::Graphics::Gdi::{GetMonitorInfoW, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST};
+        use windows_sys::Win32::UI::WindowsAndMessaging::GetWindowRect;
+        // SAFETY: estruturas locais com o tamanho informado; HWND inválido só faz as chamadas falharem.
+        unsafe {
+            let mut janela_rect: RECT = std::mem::zeroed();
+            if GetWindowRect(janela as HWND, &mut janela_rect) == 0 {
+                return false;
+            }
+            let mut info: MONITORINFO = std::mem::zeroed();
+            info.cbSize = size_of::<MONITORINFO>() as u32;
+            let monitor = MonitorFromWindow(janela as HWND, MONITOR_DEFAULTTONEAREST);
+            if GetMonitorInfoW(monitor, &mut info) == 0 {
+                return false;
+            }
+            let m = info.rcMonitor;
+            janela_rect.left <= m.left && janela_rect.top <= m.top && janela_rect.right >= m.right && janela_rect.bottom >= m.bottom
         }
     }
 
@@ -475,6 +550,13 @@ mod so {
     pub fn processo_da_janela(_janela: isize) -> Option<(u32, PathBuf)> {
         None
     }
+    pub fn janela_do_exe(_exe: &std::path::Path) -> Option<isize> {
+        None
+    }
+    pub fn tela_cheia(_janela: isize) -> bool {
+        false
+    }
+    pub fn permitir_foco() {}
     pub fn mover(_dx: i32, _dy: i32) {}
     pub fn focar(_janela: isize) {}
     pub fn tocar(_vk: u16) {}

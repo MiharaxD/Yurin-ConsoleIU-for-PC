@@ -16,7 +16,11 @@ export function Toggle({ label, ligado, onChange, focusKey }: Props) {
     onChange(!ligado);
     confirmar();
   };
-  const { ref, focused, focusSelf } = useFocusable({ focusKey, onEnterPress: alternar, onFocus: () => tocar("mover") });
+  const { ref, focused, focusSelf } = useFocusable({ focusKey, onEnterPress: alternar, onFocus: () => {
+      tocar("mover");
+      ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    },
+  });
 
   return (
     <button
