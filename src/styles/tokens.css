@@ -1,0 +1,51 @@
+/*
+ * Tokens de design. Interface projetada em 1920x1080 e escalada por um fator único:
+ * 1rem = 16px em 1080p (100vw / 120), 24px em 4K etc.
+ * Valores de 10-foot UI: margem segura 5%, texto principal >= 30px e secundário >= 24px em 1080p,
+ * controles >= 64px de altura.
+ */
+:root {
+  font-size: calc(100vw / 120);
+  color-scheme: dark;
+
+  /* Cores base. --accent é sobrescrita pela cor da capa do jogo focado (quando houver arte). */
+  --bg: #07080c;
+  --bg-overlay: rgb(7 8 12 / 0.72);
+  --text: #f2f4f8;
+  --text-muted: #b3b9c6;
+  --accent: #6aa8ff;
+  --focus-ring: #ffffff;
+
+  /* Vidro fosco discreto. */
+  --glass-bg: rgb(255 255 255 / 0.08);
+  --glass-border: rgb(255 255 255 / 0.14);
+  --glass-blur: 24px;
+
+  /* Tipografia (fonte do sistema até a escolha definitiva). */
+  --font: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --fs-display: 4rem;
+  --fs-title: 2.5rem;
+  --fs-body: 1.875rem;
+  --fs-small: 1.5rem;
+
+  /* Espaçamento e área segura (5%). */
+  --safe-x: 6rem;
+  --safe-y: 3.375rem;
+  --gap: 1.5rem;
+  --radius: 1rem;
+  --control-h: 4rem;
+
+  /* Foco: escala + anel claro + brilho na cor de destaque. */
+  --focus-scale: 1.06;
+  --dur-focus: 180ms;
+  --dur-bg: 400ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --focus-scale: 1;
+    --dur-focus: 0ms;
+    --dur-bg: 0ms;
+  }
+}

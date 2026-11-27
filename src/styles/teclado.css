@@ -1,0 +1,138 @@
+/* Teclado virtual: janela transparente presa à parte de baixo da tela; só o painel aparece. */
+.janela-teclado,
+.janela-teclado body {
+  font-size: 16px;
+  background: transparent;
+  overflow: hidden;
+}
+
+.teclado {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-sizing: border-box;
+  padding: 1rem 1.25rem 0.75rem;
+  border-radius: 1.5rem;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  box-shadow: inset 0 0 0 1px var(--glass-border), 0 1rem 3rem rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(var(--glass-blur));
+  user-select: none;
+  animation: teclado-subir var(--dur-focus) var(--ease);
+}
+
+.teclado-eco {
+  display: flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: 0.75rem;
+  background: var(--glass-bg);
+  font-size: 1.375rem;
+  white-space: pre;
+  overflow: hidden;
+  justify-content: flex-end;
+}
+
+.teclado-cursor {
+  width: 2px;
+  height: 1.5rem;
+  margin-left: 2px;
+  background: var(--accent);
+  animation: teclado-piscar 1s steps(1) infinite;
+}
+
+.teclado-grade {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--colunas), 1fr);
+  grid-auto-rows: 1fr;
+  gap: 0.5rem;
+}
+
+.teclado .tecla {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--glass-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.625rem;
+  cursor: pointer;
+  transition: transform var(--dur-focus) var(--ease), background var(--dur-focus) var(--ease);
+}
+
+.teclado .tecla svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.teclado .tecla.ativa {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.teclado .tecla.focada {
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+  transform: scale(1.06);
+}
+
+.teclado .tecla.apertada {
+  transform: scale(0.96);
+}
+
+.teclado-acentos {
+  position: absolute;
+  left: 50%;
+  bottom: 4rem;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 1rem;
+  transform: translateX(-50%);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--glass-border), 0 0.5rem 2rem rgb(0 0 0 / 0.6);
+}
+
+.teclado-acentos .tecla {
+  width: 4rem;
+  height: 4rem;
+}
+
+.teclado-dicas.hints {
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 0;
+  font-size: 1rem;
+}
+
+.teclado-dicas .glyph {
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.5rem;
+  font-size: 0.875rem;
+}
+
+@keyframes teclado-subir {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+@keyframes teclado-piscar {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .teclado,
+  .teclado-cursor {
+    animation: none;
+  }
+}

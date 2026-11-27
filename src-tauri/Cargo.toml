@@ -1,0 +1,71 @@
+[package]
+name = "yurin"
+version = "0.1.0"
+description = "Frontend de console para Windows"
+edition = "2024"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "yurin_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "native-tls"] }
+sysinfo = "0.40.4"
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "webp"] }
+tauri-plugin-dialog = "2.8.4"
+keyring = { version = "3", features = ["windows-native"] }
+sdl3-sys = { version = "0.7", default-features = false }
+crc32fast = "1.5.6"
+md-5 = "0.11.0"
+sha1 = "0.11.0"
+tokio = { version = "1", features = ["time"] }
+zip = { version = "9.8.2", default-features = false, features = ["deflate"] }
+sevenz-rust2 = { version = "0.27.0", default-features = false, features = ["deflate", "util"] }
+
+
+# Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
+
+[target."cfg(windows)".dependencies]
+winreg = "0.56.0"
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Threading", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging"] }
+# Telas de sistema (áudio, Wi-Fi, tela, energia). Mesma versão que o Tauri já compila.
+windows-core = "0.62"
+windows = { version = "0.62", features = [
+  "Win32_Devices_Display",
+  "Win32_Devices_FunctionDiscovery",
+  "Win32_Graphics_Gdi",
+  "Win32_Media_Audio",
+  "Win32_Media_Audio_Endpoints",
+  "Win32_NetworkManagement_WiFi",
+  "Win32_Security",
+  "Win32_Storage_FileSystem",
+  "Win32_System_Com",
+  "Win32_System_Com_StructuredStorage",
+  "Win32_System_Power",
+  "Win32_System_Registry",
+  "Win32_System_Shutdown",
+  "Win32_System_Threading",
+  "Win32_System_Variant",
+  "Win32_UI_Shell",
+  "Win32_UI_Shell_Common",
+  "Win32_UI_Shell_PropertiesSystem",
+] }
