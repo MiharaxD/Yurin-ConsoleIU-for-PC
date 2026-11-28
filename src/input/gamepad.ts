@@ -83,7 +83,7 @@ function ouvirNucleo(evento: string) {
 }
 
 // ---------- Navegador: Gamepad API (índices do "standard mapping") ----------
-const BTN = { A: 0, B: 1, LB: 4, RB: 5, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15, GUIA: 16 };
+const BTN = { A: 0, B: 1, LB: 4, RB: 5, START: 9, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15, GUIA: 16 };
 const LIMIAR_ANALOGICO = 0.5;
 
 function lerNavegador() {
@@ -111,6 +111,7 @@ function lerNavegador() {
       pressionar("tabPrev", b(BTN.LB), dispositivo);
       pressionar("tabNext", b(BTN.RB), dispositivo);
       pressionar("menu", b(BTN.GUIA), dispositivo);
+      pressionar("opcoes", b(BTN.START), dispositivo);
     }
     frame = requestAnimationFrame(loop);
   };

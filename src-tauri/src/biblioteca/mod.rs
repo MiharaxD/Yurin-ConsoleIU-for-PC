@@ -102,7 +102,18 @@ const VERSAO_ESQUEMA: i32 = 6;
 
 /// Chaves aceitas na tabela `config` (preferências da interface).
 /// Chaves que a interface grava direto (`brave_caminho` só pelo comando `definir_brave`).
-const CHAVES_CONFIG: &[&str] = &["sons", "vibracao", "web_tela_cheia", "web_sites"];
+const CHAVES_CONFIG: &[&str] = &[
+    "sons",
+    "vibracao",
+    "web_tela_cheia",
+    "web_sites",
+    // Barra do menu rápido (ordem e ocultos, JSON) e acessibilidade.
+    "menu_barra",
+    "texto_tamanho",
+    "texto_negrito",
+    "reduzir_movimento",
+    "alto_contraste",
+];
 
 pub fn agora() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)

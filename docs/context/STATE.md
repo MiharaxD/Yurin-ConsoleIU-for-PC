@@ -1,16 +1,18 @@
 # Estado atual
 
-- **Fase:** 1 e 2 concluídas. Fase 3 (camada de console) pronta: menu rápido, mouse virtual, teclado virtual, aba Web, Configurações do sistema e Arquivos.
-- **Biblioteca:** janela `main` em tela cheia; navegação por controle, teclado e mouse; pilha de telas e abas; PT-BR. Banco SQLite com importadores de instalados (Steam, Epic, GOG, EA, Ubisoft, Battle.net); contas Steam e GOG com ação Instalar; tempo de jogo (Steam e medido pelo Yurin); jogos e apps manuais; artes (SteamGridDB ou arquivo); cor de destaque e fundo; favoritos; Início com fileiras; sons e vibração; metadados pelo IGDB; "Sair para o Windows".
+- **Fase:** 1 e 2 concluídas. Fase 3 (camada de console) pronta no código: menu rápido, mouse virtual, teclado virtual, aba Web, Configurações do sistema e Arquivos.
+- **Interface (dossiê de UI do PS5, seção 8, aplicada no código):** foco branco; fonte Inter local; fundo com dissolve; Início em ladrilhos com hub do jogo; painel de opções (Start, clique direito, F2); rodapé de dicas por controle; menu rápido em camadas; sons sintetizados com vibração opcional; acessibilidade (tamanho do texto, negrito, reduzir movimento, alto contraste).
+- **Biblioteca:** janela `main` em tela cheia; navegação por controle, teclado e mouse; pilha de telas e abas; PT-BR. Banco SQLite com importadores de instalados (Steam, Epic, GOG, EA, Ubisoft, Battle.net); contas Steam e GOG com ação Instalar; tempo de jogo (Steam e medido pelo Yurin); jogos e apps manuais; artes (SteamGridDB ou arquivo); cor de destaque e fundo; favoritos; Início com ladrilhos (jogados por último, depois instalados); sons e vibração; metadados pelo IGDB; "Sair para o Windows".
 - **Emuladores:** perfis prontos ou personalizado; ROMs entram na Biblioteca; grade por plataforma; arte por ScreenScraper e SteamGridDB.
-- **Controle:** SDL3 no núcleo (evento `controle`, vibração). Confirmado num controle físico: navegação, glifos e vibração.
-- **Menu rápido:** Guia (toque) ou F1 abrem e fecham sobre qualquer janela; hora, jogo em andamento, Voltar ao jogo, Abrir o Yurin, Trocar de janela, Teclado virtual, Fechar jogo (com confirmação); interruptor de mouse virtual e Fechar esta janela do app da frente. Segurar o Guia abre o seletor de janelas (lista como o Alt+Tab, pelo controle).
+- **Controle:** SDL3 no núcleo (evento `controle`, vibração). Confirmado num controle físico: navegação e vibração.
+- **Menu rápido:** Guia (toque) ou F1 abrem e fecham sobre qualquer janela. Em camadas: hora e data; cartões do jogo em andamento (Fechar jogo, com confirmação), do app da frente (mouse virtual, Fechar esta janela) e da mídia do Windows (anterior, tocar/pausar, próxima); barra de ícones (voltar, Yurin, janelas, teclado, mudo), com ordem e ocultos configuráveis (Yurin sempre visível). Segurar o Guia abre o seletor de janelas (lista como o Alt+Tab, pelo controle).
 - **Aba Web:** abre o Brave instalado em tela cheia, com endereço ou busca, e sites salvos. Brave pode ser escolhido à mão.
 - **Mouse virtual:** perfil por executável (`perfis_controle`), trocado no menu rápido ou na página do app; analógico esquerdo move, direito rola, por SendInput.
 - **Teclado virtual:** janela `teclado`; abre pelo Select (modos Interface e Mouse) ou pelo menu rápido; digita na janela da frente sem roubar o foco.
 - **Configurações do sistema:** Áudio (volume, mudo, saída padrão); Rede (Wi-Fi: listar, conectar WPA/WPA2/WPA3 pessoal ou aberta, desconectar; Bluetooth e outras opções abrem no Windows); Tela (resolução, Hz, HDR, monitor; troca provisória com confirmação de 15 s); Energia (planos; suspender, reiniciar, desligar com confirmação). Seção Sistema em Configurações também abre páginas do Configurações do Windows. Só leituras testadas no PC de desenvolvimento (desktop sem Wi-Fi).
 - **Arquivos:** Locais (pastas do usuário, discos, pastas de ROMs dos emuladores); navegar, abrir, copiar, recortar, colar, renomear, criar pasta, Lixeira com confirmação, extrair .zip/.7z, "Adicionar como ROM" e "Adicionar como jogo/app"; ocultos por config. Testado no app real (Lixeira incluída); cópia e movimento também conferidos numa pasta temporária.
 - **Não confirmado:**
+  - Interface nova: Start/Opções pelo SDL3 (o núcleo mapeia, não visto no controle); glifos por controle com o SDL3 real; mídia pelo GSMTC real; vibração dos sons; Inter e desfoque no WebView2; menu rápido na janela real (transparência, foco); mudo pela barra; a janela do teclado só lê a acessibilidade ao abrir.
   - Aba Web: mouse virtual nele; janela sem roubar o foco no WebView2.
   - Teclado virtual: transparência da janela; controle físico nele.
   - Menu rápido: transparência da janela `menu` no WebView2 (não vista aberta); sobre jogo real (Guia, foco, fechar jogo); `SetForegroundWindow` devolvendo o foco ao jogo.
@@ -23,12 +25,13 @@
   - Build: instalador com DLL e licença do SDL3 (`tauri build` não rodado).
 
 ## Pendências (prioridade)
-1. Fase 3 concluída no código; falta conferir no app real os itens "Não confirmado".
+1. Fase 3 e interface nova concluídas no código; falta conferir no app real e no controle físico os itens "Não confirmado".
 
 ## Em aberto (decidir antes de implementar)
+- Hub do jogo: o cartão "manual" abre a edição do jogo manual; confirmar com o usuário se é o esperado.
 - Credenciais de desenvolvedor do ScreenScraper para publicar: hoje o usuário as digita; falta distribuir o devid sem pô-lo no código (ex.: injetar no build).
 - Nome final do produto (por enquanto "Yurin", o nome da pasta).
-- Fonte definitiva (hoje a do sistema), paleta base (hoje em `tokens.css`) e conjunto de ícones (hoje lucide-react).
+- Fonte definitiva (hoje Inter, empacotada), paleta base (hoje em `tokens.css`) e conjunto de ícones (hoje lucide-react).
 
 ## Riscos conhecidos
 - Contas: Epic sem lista local confirmada (`catcache.bin` não verificado); OAuth exigiria segredo de launcher no código (proibido). EA, Ubisoft e Battle.net sem API oficial para a conta. Galaxy pode mudar o banco sem aviso (falha deixa GOG de fora).

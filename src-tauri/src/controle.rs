@@ -52,6 +52,8 @@ pub enum Botao {
     TabPrev,
     TabNext,
     Menu,
+    /// Start/Options/+: opções do item focado na interface (no teclado virtual, Start é Enter).
+    Opcoes,
     // Só para o teclado virtual: X apaga, Y espaço, Start confirma, LT segura o Shift.
     Oeste,
     Norte,
@@ -101,6 +103,7 @@ fn botao_logico(botao: SDL_GamepadButton, dispositivo: Dispositivo) -> Option<Bo
         SDL_GamepadButton::LEFT_SHOULDER => Botao::TabPrev,
         SDL_GamepadButton::RIGHT_SHOULDER => Botao::TabNext,
         SDL_GamepadButton::GUIDE => Botao::Menu,
+        SDL_GamepadButton::START => Botao::Opcoes,
         SDL_GamepadButton::DPAD_UP => Botao::Up,
         SDL_GamepadButton::DPAD_DOWN => Botao::Down,
         SDL_GamepadButton::DPAD_LEFT => Botao::Left,
@@ -124,7 +127,7 @@ fn botao_do_mouse(botao: SDL_GamepadButton, dispositivo: Dispositivo) -> Option<
             Botao::Down => Fisico::Baixo,
             Botao::Left => Fisico::Esquerda,
             Botao::Right => Fisico::Direita,
-            Botao::Menu | Botao::Oeste | Botao::Norte | Botao::Start | Botao::GatilhoEsq => return None,
+            Botao::Menu | Botao::Opcoes | Botao::Oeste | Botao::Norte | Botao::Start | Botao::GatilhoEsq => return None,
         },
     })
 }
@@ -419,7 +422,7 @@ mod testes {
         assert_eq!(botao_logico(SDL_GamepadButton::SOUTH, Dispositivo::Playstation), Some(Botao::Confirm));
         assert_eq!(botao_logico(SDL_GamepadButton::EAST, Dispositivo::Nintendo), Some(Botao::Confirm));
         assert_eq!(botao_logico(SDL_GamepadButton::SOUTH, Dispositivo::Nintendo), Some(Botao::Back));
-        assert_eq!(botao_logico(SDL_GamepadButton::START, Dispositivo::Xbox), None);
+        assert_eq!(botao_logico(SDL_GamepadButton::START, Dispositivo::Xbox), Some(Botao::Opcoes));
     }
 
     #[test]

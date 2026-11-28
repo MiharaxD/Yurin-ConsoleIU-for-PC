@@ -4,6 +4,7 @@ import { urlDaArte, type Jogo } from "../library/api";
 import { definirFundo } from "../library/fundo";
 import { abrirTela } from "../navigation/telas";
 import { origem } from "../library/store";
+import { opcoesDoJogo } from "./opcoesDoJogo";
 
 type Props = {
   jogo: Jogo;
@@ -39,6 +40,7 @@ export function GameCard({ jogo, formato, grupo }: Props) {
       style={imagem ? undefined : { background: `linear-gradient(160deg, hsl(${h} 40% 30%), hsl(${h} 35% 12%))` }}
       onFocus={() => definirFundo(jogo)}
       onSelect={() => abrirTela({ tipo: "jogo", id: jogo.id })}
+      opcoes={() => opcoesDoJogo(jogo, t)}
     >
       {imagem && <img className="game-arte" src={imagem} alt="" loading="lazy" />}
       {!imagem && <span className="game-loja">{origem(jogo)}</span>}

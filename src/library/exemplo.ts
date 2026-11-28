@@ -38,6 +38,26 @@ export const emuladoresDeExemplo = () => emuladores;
 
 const semArte = { capa: null, banner: null, logo: null, icone: null, cor: null };
 
+/**
+ * Arte abstrata gerada (SVG em data URL) para os primeiros jogos de exemplo: deixa conferir no navegador o fundo
+ * pela arte, o dissolve e a cor de destaque. Sem imagem de terceiros.
+ */
+function arteDeExemplo(i: number) {
+  const h = (i * 47 + 200) % 360;
+  const svg = (w: number, alt: number) =>
+    "data:image/svg+xml;utf8," +
+    encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${alt}">` +
+        `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">` +
+        `<stop offset="0" stop-color="hsl(${h} 70% 55%)"/><stop offset="1" stop-color="hsl(${(h + 60) % 360} 60% 18%)"/>` +
+        `</linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/>` +
+        `<circle cx="${w * 0.72}" cy="${alt * 0.35}" r="${Math.min(w, alt) * 0.28}" fill="hsl(${(h + 180) % 360} 80% 70% / 0.55)"/>` +
+        `<path d="M0 ${alt * 0.78} Q ${w * 0.4} ${alt * 0.55} ${w} ${alt * 0.8} V ${alt} H 0 Z" fill="hsl(${h} 40% 10% / 0.8)"/></svg>`,
+    );
+  const cor = `hsl(${h} 70% 60%)`;
+  return { capa: svg(600, 900), banner: svg(1920, 1080), logo: null, icone: null, cor };
+}
+
 const semMetadados = {
   descricao: null,
   generos: [],
@@ -100,7 +120,7 @@ export function jogosDeExemplo(): Jogo[] {
     ultimaPartida: i < 3 ? agora - i * 3600 : null,
     adicionadoEm: agora,
     tempoJogado: i < 3 ? (i + 1) * 5400 : 0,
-    ...semArte,
+    ...(i < 6 ? arteDeExemplo(i) : semArte),
     executavel: i === 10 ? "C:\\Jogos\\Labirinto\\labirinto.exe" : null,
     argumentos: null,
     emulador: null,

@@ -20,12 +20,14 @@ import { SistemaEnergia } from "./pages/sistema/SistemaEnergia";
 import { SistemaRede } from "./pages/sistema/SistemaRede";
 import { SistemaTela } from "./pages/sistema/SistemaTela";
 import { TABS, type TabId } from "./navigation/tabs";
-import { consumirVoltar, limparTelas, useTelaAtual, voltarTela, type Tela } from "./navigation/telas";
+import { consumirVoltar, limparTelas, useTelaAtual, useTemInterceptador, voltarTela, type Tela } from "./navigation/telas";
 import { onAction } from "./input/actions";
 import { useBiblioteca } from "./library/store";
 import { abrirMenuRapido } from "./library/api";
 import { definirFundo } from "./library/fundo";
-import { tocar } from "./feedback/sons";
+import { recusar, tocar } from "./feedback/sons";
+import { PainelOpcoes } from "./components/PainelOpcoes";
+import { abrirOpcoes, fecharOpcoes } from "./navigation/opcoes";
 
 function TelaEmpilhada({ tela }: { tela: Tela }) {
   switch (tela.tipo) {
@@ -80,6 +82,9 @@ export default function App() {
   const [tab, setTab] = useState<TabId>("inicio");
   const tela = useTelaAtual();
   const { aviso } = useBiblioteca();
+  // B fecha um painel, volta uma tela ou leva ao Início; no Início sem nada aberto, não há dica de voltar.
+  const painelAberto = useTemInterceptador();
+  const voltar = painelAberto ? "dicas.fechar" : tela || tab !== "inicio" ? "dicas.voltar" : null;
 
   const abrirAba = (proxima: TabId) => {
     limparTelas();
@@ -92,6 +97,7 @@ export default function App() {
     () =>
       onAction((action) => {
         if (action === "tabPrev" || action === "tabNext") {
+          fecharOpcoes();
           limparTelas();
           definirFundo(null);
           setTab((current) => {
@@ -103,7 +109,11 @@ export default function App() {
           tocar("voltar");
           if (!consumirVoltar() && !voltarTela()) setTab("inicio");
         } else if (action === "menu") {
+          fecharOpcoes();
           void abrirMenuRapido();
+        } else if (action === "opcoes") {
+          if (abrirOpcoes()) tocar("confirmar");
+          else recusar();
         }
       }),
     [],
@@ -119,7 +129,8 @@ export default function App() {
           {aviso}
         </div>
       )}
-      <ButtonHints />
+      <PainelOpcoes />
+      <ButtonHints voltar={voltar} />
     </div>
   );
 }

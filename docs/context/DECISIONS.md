@@ -28,8 +28,8 @@ Decididas com o usuário. Detalhes de implementação ficam em `ROUTES.md` e no 
 - **Tempo de jogo e conquistas:** vigiar processos na pasta do jogo (tempo, última partida, detectar fechamento), importar tempo da Steam, conquistas da Steam e de onde houver API.
 - **Tempo da Steam não soma ao medido pelo Yurin:** vale o maior dos dois (tempo e última partida). Por quê: a Steam também conta as partidas abertas pelo Yurin.
 - **Apps só adicionados à mão** (não ler o Menu Iniciar), na tabela `jogos` com loja `app`; ficam fora da Biblioteca e da busca do SteamGridDB (só jogos). Cada app pode ter capa e perfil de controle. Por quê: reaproveita arte, edição e remoção já prontas.
-- **Dados locais em SQLite:** `biblioteca.db` em `%APPDATA%\app.yurin.console\`, com a pasta `midia\` ao lado para as imagens. Por quê: o esquema evolui por migrações sem perder dados do usuário.
-- **Instalados lidos sem login:** importadores de instalados só leem registro do Windows e arquivos locais; GOG e EA abrem pelo executável do jogo, sem o cliente da loja. Por quê: o arquivo do jogo já traz o executável, e o catálogo do EA app é criptografado.
+- **Dados locais em SQLite:** `biblioteca.db` em `%APPDATA%\app.yurin.console\`, com a pasta `midia\` ao lado. Por quê: o esquema evolui por migrações sem perder dados do usuário.
+- **Instalados lidos sem login:** importadores só leem registro do Windows e arquivos locais; GOG e EA abrem pelo executável do jogo, sem o cliente da loja. Por quê: o arquivo do jogo já traz o executável, e o catálogo do EA app é criptografado.
 - **Reimportar (lojas ou contas) nunca apaga jogos:** os que sumiram da loja ficam com `instalado = 0`, e favorito e última partida são preservados. Por quê: desinstalar não tira o jogo da biblioteca nem o histórico.
 
 ## Camada de console
@@ -51,9 +51,14 @@ Decididas com o usuário. Detalhes de implementação ficam em `ROUTES.md` e no 
 - **Teclado virtual** = janela `teclado`, sempre no topo, que aparece sobre qualquer app sem pegar o foco (diferente do menu rápido) e digita por SendInput na janela da frente. Grade ABNT2 com acentos ao segurar A. A digita, X apaga, Y espaço, Start Enter, LT segura Shift, LB/RB movem o cursor, B ou Select fecha. Select abre só nos modos Interface e Mouse (num jogo ou app que lê o controle, o Select é dele); com o teclado aberto, ele fica com o controle, exceto o Guia; abrir o menu rápido fecha o teclado. Por quê: o app digitado mantém o foco e nada é injetado em processos.
 
 ## Interface
-- **Estilo cinemático pela arte:** banner do jogo focado desfocado e escurecido no fundo, painéis de vidro fosco discretos, cor de destaque tirada da capa. Proíbe: estilo 3D hiper-realista ou neon fixo (rejeitados). Exige: contraste ≥ 4,5:1 sobre qualquer arte e foco sempre visível.
-- **Navegação:** abas no topo (Início, Biblioteca, Apps, Web, Arquivos, Configurações) trocadas por LB/RB de qualquer tela; B sempre volta um nível. Início = destaque do jogo + fileiras (Continuar jogando, Favoritos, Emuladores, Apps).
+- **Estilo cinemático pela arte:** `.backdrop` com dissolve e véu, painéis de vidro fosco com desfoque. Proíbe: estilo 3D hiper-realista ou neon fixo (rejeitados). Exige: contraste ≥ 4,5:1 sobre qualquer arte e foco sempre visível.
+- **Foco sempre branco; a cor da capa só no fundo.** Por quê: contorno branco lê sobre qualquer arte, e cor de marca fica para fora do foco (dossiê, seção 8).
+- **Navegação:** abas no topo (Início, Biblioteca, Apps, Web, Arquivos, Configurações) trocadas por LB/RB de qualquer tela; B sempre volta um nível.
+- **Início:** fileira de ladrilhos (jogados por último, depois instalados) + Favoritos, Emuladores, Apps e Atalhos. Ao focar um jogo, o hub abaixo traz Jogar, "…" e cartões. Por quê: card focado maior e hub vertical, como no console (dossiê, seção 8).
+- **Start = Opções do item focado; Guia continua no menu rápido.** Por quê: é o botão Options do console, como o clique direito no PC; o Guia já é do menu rápido.
+- **Feedback:** sons sintetizados no app, com timbre distinto para mover, confirmar, voltar e erro; vibração opcional por som; cada um desligável. Por quê: sem arquivos de terceiros e sem copiar os sons da Sony (dossiê).
+- **Acessibilidade:** tamanho do texto, negrito, reduzir movimento e alto contraste como tokens globais, ajustados em Configurações. Por quê: acessibilidade de sistema (dossiê, seção 8).
+- **Barra do menu rápido personalizável, com o Yurin sempre visível.** Por quê: o Yurin é a saída para o app; ocultá-lo deixaria o usuário preso em outra janela.
 - **Idioma:** PT-BR, com todos os textos em arquivos de tradução desde o início. Proíbe: texto de interface fixo no código.
-- **Feedback:** sons curtos (mover foco, confirmar, voltar) e vibração leve ao confirmar, cada um desligável.
 - **Totalmente usável por controle, teclado e mouse**, não só pelo controle. Por quê: decisão do usuário na fase 1. Exige: foco visível e clique em todo item.
 - **Escala de 10 pés:** tamanhos, margens e foco seguem diretrizes de TV (valores em `src/styles/tokens.css`). Por quê: interface vista a distância de TV.

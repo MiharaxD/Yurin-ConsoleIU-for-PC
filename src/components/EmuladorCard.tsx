@@ -1,8 +1,9 @@
 import { useTranslation } from "react-i18next";
-import { Joystick } from "lucide-react";
+import { Gamepad2, Joystick, Pencil } from "lucide-react";
 import { FocusCard } from "./FocusCard";
 import { definirFundo } from "../library/fundo";
 import type { Emulador } from "../library/api";
+import { abrirTela } from "../navigation/telas";
 
 type Props = {
   emulador: Emulador;
@@ -20,6 +21,13 @@ export function EmuladorCard({ emulador, grupo, onSelect }: Props) {
       focusKey={`${grupo}:${emulador.id}`}
       onFocus={() => definirFundo(null)}
       onSelect={onSelect}
+      opcoes={() => ({
+        titulo: emulador.plataforma,
+        opcoes: () => [
+          { id: "roms", rotulo: t("emuladores.verJogos"), icone: <Gamepad2 />, acao: () => abrirTela({ tipo: "plataforma", id: emulador.id }) },
+          { id: "editar", rotulo: t("emuladores.editar"), icone: <Pencil />, acao: () => abrirTela({ tipo: "emulador", id: emulador.id }) },
+        ],
+      })}
     >
       <Joystick />
       <span className="card-titulo">{emulador.plataforma}</span>

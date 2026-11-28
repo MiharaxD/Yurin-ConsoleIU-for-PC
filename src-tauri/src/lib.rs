@@ -98,6 +98,10 @@ pub fn run() {
             sistema::energia::definir_plano_de_energia,
             #[cfg(windows)]
             sistema::energia::energia,
+            #[cfg(windows)]
+            sistema::midia::midia_atual,
+            #[cfg(windows)]
+            sistema::midia::controlar_midia,
             entrada::perfil_da_janela,
             entrada::definir_mouse_virtual,
             entrada::mouse_virtual_do_exe,

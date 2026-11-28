@@ -95,7 +95,9 @@ function chamar<T>(comando: string, args: Record<string, unknown> | undefined, s
   return temNucleo ? invoke<T>(comando, args) : Promise.resolve(semNucleo);
 }
 
-export const urlDaArte = (caminho: string | null) => (caminho && temNucleo ? convertFileSrc(caminho) : null);
+/** No navegador só passa a arte gerada dos exemplos (`data:`); no app, converte o caminho do disco. */
+export const urlDaArte = (caminho: string | null) =>
+  !caminho ? null : temNucleo ? convertFileSrc(caminho) : caminho.startsWith("data:") ? caminho : null;
 
 export const listarJogos = async (): Promise<Jogo[]> => {
   if (temNucleo) return invoke<Jogo[]>("listar_jogos");
@@ -154,6 +156,13 @@ export const estadoAudio = () =>
 export const definirVolume = (volume: number) => chamar("definir_volume", { volume }, undefined);
 export const definirMudo = (mudo: boolean) => chamar("definir_mudo", { mudo }, undefined);
 export const definirSaida = (id: string) => chamar("definir_saida", { id }, undefined);
+
+/** Mídia em reprodução no Windows (a mesma do painel de volume); `null` quando nada toca. */
+export type Midia = { titulo: string; artista: string; tocando: boolean };
+export const midiaAtual = () =>
+  chamar<Midia | null>("midia_atual", undefined, comExemplo ? { titulo: "Maré Lenta", artista: "Trilha de exemplo", tocando: true } : null);
+export type AcaoMidia = "alternar" | "proxima" | "anterior";
+export const controlarMidia = (acao: AcaoMidia) => chamar("controlar_midia", { acao }, undefined);
 
 export type RedeWifi = { ssid: string; sinal: number; protegida: boolean; conectada: boolean; salva: boolean; suportada: boolean };
 export type EstadoWifi = { disponivel: boolean; redes: RedeWifi[] };

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useFocusable } from "@noriginmedia/norigin-spatial-navigation";
 import { Ellipsis } from "lucide-react";
 import { confirmar, tocar } from "../feedback/sons";
+import { useOpcoesDoItem } from "../navigation/opcoes";
 
 type Props = {
   focusKey: string;
@@ -49,10 +50,16 @@ export function LinhaArquivo({ focusKey, icone, nome, detalhe, apagado, onSelect
     confirmar();
     onSelect();
   };
+  // Menu/Start, F2 e o clique direito abrem o mesmo painel do botão "…".
+  const menu = useOpcoesDoItem(focusKey, onOpcoes && (() => ({ titulo: nome, abrir: onOpcoes })));
   const { ref, focused, focusSelf } = useFocusable({
     focusKey,
     onEnterPress: selecionar,
-    onFocus: () => aoFocar(ref.current),
+    onBlur: () => menu.aoSair(),
+    onFocus: () => {
+      menu.aoFocar();
+      aoFocar(ref.current);
+    },
   });
   const classes = ["arquivo", focused && "focused", apagado && "apagado"].filter(Boolean).join(" ");
 
@@ -67,9 +74,8 @@ export function LinhaArquivo({ focusKey, icone, nome, detalhe, apagado, onSelect
         onClick={selecionar}
         onContextMenu={(evento) => {
           if (!onOpcoes) return;
-          evento.preventDefault();
           focusSelf();
-          onOpcoes();
+          menu.aoClicarDireito(evento);
         }}
       >
         {icone}

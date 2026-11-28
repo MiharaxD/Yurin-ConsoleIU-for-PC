@@ -1,6 +1,7 @@
 // Ações de interface independentes da origem (teclado, controle). Direções e "confirmar"
 // são entregues à navegação espacial como eventos de teclado; as demais passam por este barramento.
-export type UiAction = "back" | "tabPrev" | "tabNext" | "menu";
+/** `menu` = menu rápido (Guia, F1); `opcoes` = opções do item focado (Menu/Start, F2, tecla de menu). */
+export type UiAction = "back" | "tabPrev" | "tabNext" | "menu" | "opcoes";
 
 type Listener = (action: UiAction) => void;
 const listeners = new Set<Listener>();

@@ -9,6 +9,8 @@ const KEY_ACTIONS: Record<string, UiAction> = {
   KeyE: "tabNext",
   PageDown: "tabNext",
   F1: "menu",
+  F2: "opcoes",
+  ContextMenu: "opcoes",
 };
 
 export function startKeyboardInput() {

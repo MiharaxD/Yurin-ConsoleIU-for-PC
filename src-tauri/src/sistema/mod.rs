@@ -9,6 +9,8 @@ pub mod audio;
 #[cfg(windows)]
 pub mod energia;
 #[cfg(windows)]
+pub mod midia;
+#[cfg(windows)]
 pub mod tela;
 #[cfg(windows)]
 pub mod wifi;
@@ -88,6 +90,7 @@ mod testes {
         println!("wifi: {}", serde_json::to_string(&block_on(wifi::estado_wifi())).unwrap());
         println!("monitores: {}", serde_json::to_string(&tela::monitores()).unwrap().chars().take(600).collect::<String>());
         println!("planos: {}", serde_json::to_string(&energia::planos_de_energia()).unwrap());
+        println!("midia: {}", serde_json::to_string(&block_on(midia::midia_atual())).unwrap());
     }
 
     #[test]

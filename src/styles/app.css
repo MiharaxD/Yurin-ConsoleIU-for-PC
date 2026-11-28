@@ -17,7 +17,9 @@ body {
   color: var(--text);
   font-family: var(--font);
   font-size: var(--fs-body);
+  font-weight: var(--fw-regular);
   line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
   user-select: none;
   cursor: default;
 }
@@ -51,7 +53,8 @@ body.hide-cursor * {
 }
 
 /* Fundo cinemático: arte do item focado, desfocada e escurecida. Sem arte, um gradiente da cor de destaque.
-   Cada troca empilha uma camada opaca que aparece por cima (crossfade); o véu garante contraste do texto. */
+   Cada troca empilha uma camada opaca que aparece por cima (dissolve cruzado de --dur-bg) e assenta com um leve
+   recuo de escala. O véu escurece embaixo e à esquerda, onde ficam os textos (contraste >= 4,5:1). */
 .backdrop {
   position: absolute;
   inset: 0;
@@ -65,7 +68,6 @@ body.hide-cursor * {
   inset: 0;
   background:
     radial-gradient(ellipse at 70% 10%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 60%),
-    linear-gradient(180deg, transparent 40%, var(--bg) 100%),
     var(--bg);
   animation: aparecer var(--dur-bg) var(--ease) both;
 }
@@ -80,22 +82,29 @@ body.hide-cursor * {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: blur(1.25rem) brightness(0.6) saturate(1.15);
+  filter: blur(1.25rem) brightness(0.7) saturate(1.15);
   transform: scale(1.08);
+  animation: assentar calc(var(--dur-bg) * 3) var(--ease) both;
 }
 
-.backdrop-camada.com-arte::after {
+.backdrop-camada::after {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgb(7 8 12 / 0.85) 0%, rgb(7 8 12 / 0.5) 55%, rgb(7 8 12 / 0.3) 100%),
-    linear-gradient(180deg, transparent 45%, var(--bg) 100%);
+    linear-gradient(90deg, rgb(7 8 12 / var(--veu-esquerda)) 0%, rgb(7 8 12 / 0.45) 50%, rgb(7 8 12 / 0.2) 100%),
+    linear-gradient(180deg, rgb(7 8 12 / 0.25) 0%, transparent 30%, rgb(7 8 12 / var(--veu-baixo)) 100%);
 }
 
 @keyframes aparecer {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes assentar {
+  from {
+    transform: scale(1.12);
   }
 }
 
@@ -118,7 +127,7 @@ body.hide-cursor * {
   border: 0;
   background: transparent;
   padding: 0.5rem 1.25rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: var(--fs-body);
   color: var(--text-muted);
   transition: background var(--dur-focus) var(--ease), color var(--dur-focus) var(--ease);
@@ -162,7 +171,7 @@ body.hide-cursor * {
 .page-header h1 {
   margin: 0 0 0.25rem;
   font-size: var(--fs-title);
-  font-weight: 600;
+  font-weight: var(--fw-strong);
 }
 
 .page-header p {
@@ -179,7 +188,8 @@ body.hide-cursor * {
   margin: 0 0 1rem;
   font-size: var(--fs-display);
   line-height: 1.1;
-  font-weight: 600;
+  font-weight: var(--fw-light);
+  letter-spacing: -0.01em;
 }
 
 .hero p {
@@ -190,7 +200,7 @@ body.hide-cursor * {
 .hero .hero-eyebrow {
   margin-bottom: 0.5rem;
   font-size: var(--fs-small);
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -225,7 +235,7 @@ body.hide-cursor * {
 .row-title {
   margin: 0 0 1rem;
   font-size: var(--fs-title);
-  font-weight: 600;
+  font-weight: var(--fw-strong);
 }
 
 /* Fileira horizontal de ponta a ponta da tela: o conteúdo começa na área segura e os cards "espiam" na borda.
@@ -257,7 +267,7 @@ body.hide-cursor * {
   justify-content: flex-end;
   gap: 0.5rem;
   padding: 1.25rem;
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   border: 1px solid var(--glass-border);
   background: var(--glass-bg);
   backdrop-filter: blur(var(--glass-blur));
@@ -298,7 +308,7 @@ body.hide-cursor * {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   overflow: hidden;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   line-height: 1.2;
 }
 
@@ -354,7 +364,8 @@ body.hide-cursor * {
   filter: grayscale(0.8) brightness(0.75);
 }
 
-/* ---------- Botão de ação (pílula clara) ---------- */
+/* ---------- Botão de ação (pílula) ----------
+   Sem foco: vidro translúcido (a principal um pouco mais clara). Com foco: invertido, fundo branco e texto escuro. */
 .action {
   display: inline-flex;
   align-items: center;
@@ -362,13 +373,17 @@ body.hide-cursor * {
   height: var(--control-h);
   padding: 0 2rem;
   border: 0;
-  border-radius: 999px;
-  background: var(--text);
-  color: var(--bg);
+  border-radius: var(--radius-pill);
+  background: var(--glass-strong);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--glass-border);
+  backdrop-filter: blur(var(--glass-blur));
   font-size: var(--fs-body);
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   transition:
     transform var(--dur-focus) var(--ease),
+    background var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
     box-shadow var(--dur-focus) var(--ease);
 }
 
@@ -377,30 +392,26 @@ body.hide-cursor * {
   height: 1.75rem;
 }
 
-.action.focused {
-  transform: scale(var(--focus-scale));
-  box-shadow:
-    0 0 0 3px var(--bg),
-    0 0 0 6px var(--focus-ring),
-    0 0 2.5rem color-mix(in srgb, var(--accent) 55%, transparent);
-}
-
 .action.secundaria {
   background: var(--glass-bg);
-  color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--glass-border);
-  backdrop-filter: blur(var(--glass-blur));
 }
 
 .action.secundaria.ativo {
-  background: color-mix(in srgb, var(--text) 22%, transparent);
   box-shadow: inset 0 0 0 2px var(--text);
 }
 
-.action.secundaria.focused {
-  box-shadow:
-    0 0 0 3px var(--focus-ring),
-    0 0 2.5rem color-mix(in srgb, var(--accent) 55%, transparent);
+.action.focused {
+  transform: scale(var(--focus-scale));
+  background: var(--focus-bg);
+  color: var(--focus-text);
+  box-shadow: 0 0 2.25rem var(--focus-glow);
+}
+
+/* Só ícone (ex.: "…" de opções): círculo do tamanho de um controle. */
+.action.icone {
+  justify-content: center;
+  width: var(--control-h);
+  padding: 0;
 }
 
 .action[aria-disabled="true"] {
@@ -425,11 +436,10 @@ body.hide-cursor * {
 }
 
 .card.focused {
-  transform: scale(var(--focus-scale));
+  transform: scale(var(--focus-scale-card));
   border-color: var(--focus-ring);
   box-shadow:
-    0 0 0 3px var(--focus-ring),
-    0 0 2.5rem color-mix(in srgb, var(--accent) 55%, transparent),
+    var(--focus-shadow),
     0 1.5rem 3rem rgb(0 0 0 / 0.5);
 }
 
@@ -466,11 +476,11 @@ body.hide-cursor * {
   min-width: 2.75rem;
   height: 2.75rem;
   padding: 0 0.75rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--text);
   color: var(--bg);
   font-size: var(--fs-small);
-  font-weight: 700;
+  font-weight: var(--fw-strong);
 }
 
 /* ---------- Aviso curto (abrindo jogo, erro) ---------- */
@@ -480,7 +490,7 @@ body.hide-cursor * {
   left: 50%;
   transform: translateX(-50%);
   padding: 0.75rem 1.75rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--glass-border);
   background: var(--bg-overlay);
   backdrop-filter: blur(var(--glass-blur));
@@ -493,10 +503,235 @@ body.hide-cursor * {
 }
 
 .card-titulo {
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   line-height: 1.2;
 }
 
 .card-sub {
   color: var(--text-muted);
+}
+
+/* ---------- Fileira principal do Início ----------
+   Ladrilhos quadrados pequenos; o selecionado cresce e mostra título e metadados ao lado (os vizinhos são
+   empurrados). A fileira rola por código (Home.tsx) para manter o selecionado à esquerda. */
+.row.fileira-principal {
+  --ladrilho: 8.5rem;
+  --ladrilho-grande: 14rem;
+  align-items: flex-start;
+  min-height: calc(var(--ladrilho-grande) + 4rem);
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+}
+
+.ladrilho {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+}
+
+.ladrilho-arte {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--ladrilho);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--glass-bg);
+  box-shadow: inset 0 0 0 1px var(--glass-border);
+  transition:
+    width var(--dur-panel) var(--ease),
+    transform var(--dur-focus) var(--ease),
+    box-shadow var(--dur-focus) var(--ease);
+}
+
+.ladrilho-arte img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ladrilho-arte svg {
+  width: 3rem;
+  height: 3rem;
+}
+
+.ladrilho-sigla {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  padding: 0.75rem;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-strong);
+  line-height: 1.15;
+  text-shadow: 0 1px 0.5rem rgb(0 0 0 / 0.6);
+}
+
+.ladrilho.selecionado .ladrilho-arte {
+  width: var(--ladrilho-grande);
+}
+
+.ladrilho.focused .ladrilho-arte {
+  transform: scale(var(--focus-scale));
+  box-shadow:
+    var(--focus-shadow),
+    0 1.5rem 3rem rgb(0 0 0 / 0.5);
+}
+
+/* Largura interna fixa: o texto não se reorganiza enquanto o bloco abre. */
+.ladrilho-info {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-width var(--dur-panel) var(--ease),
+    margin var(--dur-panel) var(--ease),
+    opacity var(--dur-focus) var(--ease);
+}
+
+.ladrilho-info > * {
+  display: block;
+  width: 30rem;
+}
+
+.ladrilho.selecionado .ladrilho-info {
+  max-width: 30rem;
+  margin-left: 2rem;
+  opacity: 1;
+}
+
+.ladrilho-titulo {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 0.25rem 0 0.75rem;
+  font-size: var(--fs-title);
+  font-weight: var(--fw-light);
+  line-height: 1.15;
+  text-shadow: 0 1px 1rem rgb(0 0 0 / 0.5);
+}
+
+.ladrilho-meta {
+  font-size: var(--fs-small);
+  color: var(--text-muted);
+}
+
+/* ---------- Hub do jogo (abaixo da fileira) ---------- */
+.hub {
+  padding-bottom: 1rem;
+}
+
+.hub .action.primaria {
+  min-width: 18rem;
+  height: 4.5rem;
+  justify-content: center;
+}
+
+.hub .row {
+  padding-top: 2rem;
+}
+
+.card.cartao-hub {
+  position: relative;
+  width: 26rem;
+  aspect-ratio: auto;
+  min-height: 11.5rem;
+  justify-content: flex-start;
+  padding: 1.5rem;
+  background: var(--panel-bg);
+  backdrop-filter: blur(var(--panel-blur));
+}
+
+.card.cartao-hub.com-capa {
+  padding-right: 9.5rem;
+}
+
+/* Largura fixa: o cartão estica com os vizinhos, a capa não invade o texto. */
+
+.cartao-hub-rotulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--text-muted);
+}
+
+.card .cartao-hub-rotulo svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.cartao-hub-valor {
+  font-size: var(--fs-title);
+  font-weight: var(--fw-light);
+  line-height: 1.15;
+}
+
+.cartao-hub-valor.pequeno {
+  font-size: var(--fs-body);
+}
+
+.cartao-hub-capa {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 7.5rem;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- Painel de opções do item (Menu/Start) ---------- */
+.painel-opcoes-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  background: rgb(0 0 0 / 0.4);
+  animation: aparecer var(--dur-panel) var(--ease);
+}
+
+.painel-opcoes {
+  position: fixed;
+  z-index: 30;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: min(34rem, 100vw);
+  padding: var(--safe-y) 3rem;
+  background: var(--panel-bg);
+  backdrop-filter: blur(var(--panel-blur));
+  box-shadow: inset 1px 0 0 var(--glass-border);
+  animation: entrar-da-direita var(--dur-panel) var(--ease);
+}
+
+.painel-opcoes h2 {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--fs-title);
+  font-weight: var(--fw-light);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.painel-opcoes-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.painel-opcoes-lista .action {
+  justify-content: flex-start;
+}
+
+@keyframes entrar-da-direita {
+  from {
+    transform: translateX(2rem);
+    opacity: 0;
+  }
 }

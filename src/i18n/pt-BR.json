@@ -20,7 +20,9 @@
     "apps": "Apps",
     "verApps": "Ver todos os apps",
     "emuladores": "Emuladores",
-    "gerenciarEmuladores": "Gerenciar emuladores"
+    "gerenciarEmuladores": "Gerenciar emuladores",
+    "verBibliotecaTexto_one": "{{count}} jogo",
+    "verBibliotecaTexto_other": "{{count}} jogos"
   },
   "biblioteca": {
     "titulo": "Biblioteca",
@@ -75,7 +77,8 @@
     "confirmarRemocao": "Confirmar remoção",
     "removido": "Emulador removido. O emulador e as ROMs continuam no disco.",
     "plataformaVaziaTitulo": "Nenhum jogo nesta pasta",
-    "plataformaVaziaTexto": "Confira a pasta das ROMs e as extensões do emulador."
+    "plataformaVaziaTexto": "Confira a pasta das ROMs e as extensões do emulador.",
+    "verJogos": "Ver jogos"
   },
   "jogo": {
     "jogar": "Jogar",
@@ -214,7 +217,23 @@
     "emuladores": "Emuladores",
     "emuladoresTexto_zero": "Nenhum emulador configurado.",
     "emuladoresTexto_one": "{{count}} emulador configurado.",
-    "emuladoresTexto_other": "{{count}} emuladores configurados."
+    "emuladoresTexto_other": "{{count}} emuladores configurados.",
+    "barraMenu": "Barra do menu rápido",
+    "barraMenuTexto": "Escolha a ordem dos atalhos e quais aparecem na barra do menu rápido.",
+    "mostrarItem": "Mostrar {{item}}",
+    "sempreVisivel": "{{item}}: sempre visível",
+    "moverEsquerda": "Mover {{item}} para a esquerda",
+    "moverDireita": "Mover {{item}} para a direita",
+    "acessibilidade": "Acessibilidade",
+    "tamanhoTexto": "Tamanho do texto",
+    "tamanhos": {
+      "normal": "Normal",
+      "grande": "Grande",
+      "maior": "Maior"
+    },
+    "negrito": "Texto em negrito",
+    "reduzirMovimento": "Reduzir movimento",
+    "altoContraste": "Alto contraste"
   },
   "erros": {
     "generico": "Algo deu errado: {{detalhe}}",
@@ -272,7 +291,9 @@
     "compactado-nao-suportado": "Só dá para extrair .zip e .7z.",
     "compactado-invalido": "O arquivo compactado está corrompido ou não é do formato do nome.",
     "compactado-senha": "Este arquivo tem senha. Extraia pelo Explorer ou pelo 7-Zip.",
-    "nao-cabe-na-lixeira": "Não cabe na Lixeira (grande demais ou Lixeira desligada). O Yurin não apaga em definitivo: use o Explorer se tiver certeza."
+    "nao-cabe-na-lixeira": "Não cabe na Lixeira (grande demais ou Lixeira desligada). O Yurin não apaga em definitivo: use o Explorer se tiver certeza.",
+    "sem-midia": "Nada está tocando agora.",
+    "acao-invalida": "Ação de mídia desconhecida."
   },
   "lojas": {
     "steam": "Steam",
@@ -289,7 +310,8 @@
     "selecionar": "Selecionar",
     "voltar": "Voltar",
     "trocarAba": "Trocar aba",
-    "fechar": "Fechar"
+    "fechar": "Fechar",
+    "opcoes": "Opções"
   },
   "menuRapido": {
     "titulo": "Menu rápido",
@@ -301,11 +323,21 @@
     "fecharJogo": "Fechar jogo",
     "confirmarFechar": "Fechar {{titulo}}? O que não foi salvo no jogo será perdido.",
     "cancelar": "Cancelar",
-    "mouseVirtual": "Mouse virtual em {{app}}",
     "fecharJanela": "Fechar esta janela",
     "trocarJanela": "Trocar de janela",
     "yurin": "Yurin",
-    "teclado": "Teclado virtual"
+    "teclado": "Teclado virtual",
+    "midiaTocando": "Tocando agora",
+    "midiaPausada": "Pausado",
+    "anterior": "Faixa anterior",
+    "tocar": "Tocar",
+    "pausar": "Pausar",
+    "proxima": "Próxima faixa",
+    "appNaFrente": "Na frente",
+    "silenciar": "Silenciar",
+    "ativarSom": "Ativar som",
+    "barra": "Atalhos",
+    "mouseVirtualCurto": "Mouse virtual"
   },
   "teclado": {
     "titulo": "Teclado virtual",
@@ -486,5 +518,18 @@
     "pastaCriada": "Pasta “{{nome}}” criada.",
     "romAdicionada": "ROM adicionada a {{plataforma}}.",
     "romJaExiste": "Já há um arquivo com esse nome na pasta de ROMs de {{plataforma}}."
+  },
+  "hub": {
+    "tempo": "Tempo de jogo",
+    "tempoDeUso": "Tempo de uso",
+    "nuncaJogado": "Ainda não jogado",
+    "nuncaAberto": "Ainda não aberto",
+    "artes": "Artes",
+    "artesTexto": "Capa, fundo, logo e ícone",
+    "informacoes": "Informações",
+    "semInformacoes": "Sem informações do IGDB. Selecione para buscar.",
+    "manual": "Editar jogo",
+    "manualApp": "Editar app",
+    "manualTexto": "Executável, argumentos e nome"
   }
 }

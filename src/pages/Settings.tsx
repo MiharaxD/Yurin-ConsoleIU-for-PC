@@ -35,6 +35,8 @@ import {
 import { avisar, recarregar, textoDoErro, useBiblioteca } from "../library/store";
 import { abrirTela, focarInicial, type SecaoSistema } from "../navigation/telas";
 import { definirConfig, useConfig } from "../settings/config";
+import { AcessibilidadeConfig } from "../settings/AcessibilidadeConfig";
+import { BarraMenuConfig } from "../settings/BarraMenuConfig";
 import { IgdbConfig } from "../settings/IgdbConfig";
 import { ScreenScraperConfig } from "../settings/ScreenScraperConfig";
 import { SteamContaConfig } from "../settings/SteamContaConfig";
@@ -130,6 +132,10 @@ export function Settings() {
           ligado={config.vibracao}
           onChange={(v) => definirConfig("vibracao", v)}
         />
+
+        <AcessibilidadeConfig />
+
+        <BarraMenuConfig />
 
         <SteamContaConfig />
 

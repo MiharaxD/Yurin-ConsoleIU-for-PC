@@ -3,9 +3,9 @@ import { useTranslation } from "react-i18next";
 import { FocusContext, setFocus, useFocusable } from "@noriginmedia/norigin-spatial-navigation";
 import { Download, FileSearch, ImageIcon, MousePointer2, Pencil, Play, Star, Trash2 } from "lucide-react";
 import { ActionButton } from "../components/ActionButton";
-import { buscarMetadados, definirMouseVirtualDoExe, mouseVirtualDoExe, removerJogo, urlDaArte } from "../library/api";
+import { definirMouseVirtualDoExe, mouseVirtualDoExe, removerJogo, urlDaArte } from "../library/api";
 import { definirFundo } from "../library/fundo";
-import { formatarData, formatarLancamento, formatarTempo } from "../library/formato";
+import { buscarInformacoes, creditosDoJogo, detalhesDoJogo, fichaDoJogo } from "../library/ficha";
 import {
   alternarFavorito,
   avisar,
@@ -13,7 +13,6 @@ import {
   ehLocal,
   iniciarJogo,
   instalarJogo,
-  origem,
   podeInstalar,
   recarregar,
   textoDoErro,
@@ -83,35 +82,9 @@ export function GamePage({ id }: Props) {
     }
   };
 
-  const buscarInformacoes = async () => {
-    avisar(t("jogo.buscandoInformacoes", { titulo: jogo.titulo }));
-    try {
-      await buscarMetadados(jogo.id);
-      await recarregar();
-      avisar(t("jogo.informacoesAtualizadas"));
-    } catch (erro) {
-      avisar(textoDoErro(erro));
-    }
-  };
-
-  // Metadados do IGDB: gêneros, lançamento e nota numa linha; desenvolvedora e publicadora noutra.
-  const ficha = [
-    jogo.generos.join(", ") || null,
-    jogo.lancamento ? t("jogo.lancamento", { data: formatarLancamento(jogo.lancamento) }) : null,
-    jogo.nota !== null ? t("jogo.nota", { nota: jogo.nota }) : null,
-  ].filter(Boolean);
-  const creditos = [
-    jogo.desenvolvedora ? t("jogo.desenvolvedora", { nome: jogo.desenvolvedora }) : null,
-    jogo.publicadora && jogo.publicadora !== jogo.desenvolvedora
-      ? t("jogo.publicadora", { nome: jogo.publicadora })
-      : null,
-  ].filter(Boolean);
-
-  const detalhes = [
-    origem(jogo),
-    jogo.tempoJogado > 0 ? t(app ? "jogo.tempoDeUso" : "jogo.tempoJogado", { tempo: formatarTempo(jogo.tempoJogado) }) : null,
-    jogo.ultimaPartida ? t("jogo.ultimaVez", { data: formatarData(jogo.ultimaPartida) }) : null,
-  ].filter(Boolean);
+  const ficha = fichaDoJogo(jogo, t);
+  const creditos = creditosDoJogo(jogo, t);
+  const detalhes = detalhesDoJogo(jogo, t);
 
   return (
     <FocusContext.Provider value={focusKey}>
@@ -169,7 +142,7 @@ export function GamePage({ id }: Props) {
                 estilo="secundaria"
                 label={t("jogo.buscarInformacoes")}
                 icon={<FileSearch />}
-                onSelect={buscarInformacoes}
+                onSelect={() => buscarInformacoes(jogo, t)}
               />
             )}
             {ehLocal(jogo) && (

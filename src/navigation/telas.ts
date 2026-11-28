@@ -88,10 +88,23 @@ const interceptadores: (() => boolean)[] = [];
 /** Registra quem trata o "voltar" antes da pilha; devolve a função que remove o registro. */
 export function interceptarVoltar(tratar: () => boolean) {
   interceptadores.push(tratar);
+  avisar();
   return () => {
     const i = interceptadores.lastIndexOf(tratar);
     if (i >= 0) interceptadores.splice(i, 1);
+    avisar();
   };
+}
+
+/** Há painel aberto que fecha com B (para a dica de voltar). */
+export function useTemInterceptador(): boolean {
+  return useSyncExternalStore(
+    (ouvinte) => {
+      ouvintes.add(ouvinte);
+      return () => ouvintes.delete(ouvinte);
+    },
+    () => interceptadores.length > 0,
+  );
 }
 
 /** `true` se algum interceptador tratou o "voltar". */

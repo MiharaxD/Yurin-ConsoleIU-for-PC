@@ -3,6 +3,11 @@ import ReactDOM from "react-dom/client";
 import { init, setKeyMap } from "@noriginmedia/norigin-spatial-navigation";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import "./i18n";
+// Inter (SIL OFL 1.1), empacotada localmente pelo @fontsource: só latim, nos pesos da interface.
+import "@fontsource/inter/latin-300.css";
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-600.css";
+import "@fontsource/inter/latin-700.css";
 import "./styles/tokens.css";
 import "./styles/app.css";
 import "./styles/screens.css";
@@ -37,8 +42,9 @@ if (janela !== "teclado") {
   startMouseInput();
   startGamepadInput(ehMenu ? "controle-menu" : "controle");
   startFeedback();
-  void carregarConfig();
 }
+// Todas as janelas leem a config: a acessibilidade (tamanho do texto, contraste) vale também no teclado.
+void carregarConfig();
 
 const raiz = ReactDOM.createRoot(document.getElementById("root") as HTMLElement);
 
