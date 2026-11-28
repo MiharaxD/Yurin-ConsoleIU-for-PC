@@ -22,6 +22,7 @@ Caminhos confirmados no código. Comandos ficam no `CLAUDE.md`.
 
 ## Estilo
 - `src/styles/tokens.css` (cores, tipos, espaço, foco, durações); `app.css` (layout, fileiras, cards, abas, `.backdrop`); `screens.css` (telas, formulários, `.slider`, `.confirmacao`).
+- Referência visual: `docs/referencias/ps5-ui-ux.md` (dossiê da UI do PS5 e tradução para o Yurin).
 - Cuidados: tokens e rem; margem segura (`--safe-x`, `--safe-y`); destaque em `--accent` (`src/library/fundo.ts`); `.confirmacao` é fixo e flutuante.
 
 ## Textos (i18n)
