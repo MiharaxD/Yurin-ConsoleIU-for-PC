@@ -40,6 +40,6 @@ Interface e documentação em PT-BR.
 
 ## Orquestração com subagents
 O Claude principal atua como orquestrador e delega aos subagents em `.claude/agents/`:
-- **pesquisador**: toda pesquisa, investigação de código ou consulta a documentação antes de mexer em algo.
+- **pesquisador**: toda pesquisa, investigação de código ou consulta a documentação antes de mexer em algo; quando o usuário pedir, também atualiza o README e as fotos (`scripts/capturar-telas.mjs`).
 - **corretor-de-erros**: erros simples e localizados. Se ele devolver um diagnóstico em vez de correção, a decisão é do orquestrador.
 - **atualizador-de-contexto**: chamado ao final de tarefas que mudaram estrutura, decisões ou estado do projeto, com um resumo do que mudou; também faz o commit da tarefa (sem push).

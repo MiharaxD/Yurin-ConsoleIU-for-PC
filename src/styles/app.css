@@ -650,7 +650,7 @@ body.hide-cursor * {
   padding-right: 9.5rem;
 }
 
-/* Largura fixa: o cartão estica com os vizinhos, a capa não invade o texto. */
+/* Largura fixa e altura do cartão: a capa não invade o texto nem passa da borda (recorte por object-fit). */
 
 .cartao-hub-rotulo {
   display: inline-flex;
@@ -679,7 +679,7 @@ body.hide-cursor * {
   top: 1rem;
   right: 1rem;
   width: 7.5rem;
-  aspect-ratio: 2 / 3;
+  height: calc(100% - 2rem);
   object-fit: cover;
   border-radius: var(--radius-sm);
 }

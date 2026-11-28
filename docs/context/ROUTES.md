@@ -90,3 +90,6 @@ Caminhos confirmados no código. Comandos ficam no `CLAUDE.md`.
 - `src-tauri/tauri.conf.json`: janela `main` (tela cheia), `devUrl` 1420, `csp` nulo, `assetProtocol` só `$APPDATA/midia/**`.
 - `src-tauri/vendor/sdl3/`: DLL, `.lib` e licença; `build.rs` aponta o linker e copia a DLL; `bundle.resources` leva ao instalador. Atualizar o SDL3: trocar a pasta e a versão do `sdl3-sys` (`Cargo.toml`) juntas; o sufixo `+SDL-x.y.z` tem de ser o da DLL.
 - `vite.config.ts`: porta 1420 fixa (`strictPort`); ignora `src-tauri` no watch.
+
+## README
+- `README.md` (público, sem detalhes técnicos) com fotos em `docs/imagens/*.jpg`, geradas por `node scripts/capturar-telas.mjs` (Edge headless via CDP, precisa de `npm run dev` na 1420). Atualizar fotos e texto é tarefa do subagent pesquisador, só a pedido do usuário.
