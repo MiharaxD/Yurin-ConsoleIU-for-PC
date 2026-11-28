@@ -28,7 +28,6 @@
 1. Fase 3 e interface nova concluídas no código; falta conferir no app real e no controle físico os itens "Não confirmado".
 
 ## Em aberto (decidir antes de implementar)
-- Hub do jogo: o cartão "manual" abre a edição do jogo manual; confirmar com o usuário se é o esperado.
 - Credenciais de desenvolvedor do ScreenScraper para publicar: hoje o usuário as digita; falta distribuir o devid sem pô-lo no código (ex.: injetar no build).
 - Nome final do produto (por enquanto "Yurin", o nome da pasta).
 - Fonte definitiva (hoje Inter, empacotada), paleta base (hoje em `tokens.css`) e conjunto de ícones (hoje lucide-react).
